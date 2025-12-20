@@ -115,8 +115,7 @@ class FinvoiceXmlGenerator {
         val element = doc.createElement("MessageTransmissionDetails")
         parent.appendChild(element)
 
-        addElement(doc, element, "MessageIdentifier", details.messageIdentifier)
-
+        // XSD order: MessageSenderDetails, MessageReceiverDetails, MessageDetails, MessageIdentifier
         val senderElement = doc.createElement("MessageSenderDetails")
         element.appendChild(senderElement)
         addElement(doc, senderElement, "FromIdentifier", details.messageSenderDetails.fromIdentifier)
@@ -136,6 +135,8 @@ class FinvoiceXmlGenerator {
         details.messageDetails.refToMessageIdentifier?.let {
             addElement(doc, messageDetailsElement, "RefToMessageIdentifier", it)
         }
+
+        addElement(doc, element, "MessageIdentifier", details.messageIdentifier)
     }
 
     private fun addSellerPartyDetails(doc: Document, parent: Element, details: SellerPartyDetails) {

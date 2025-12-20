@@ -14,8 +14,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse minimal valid Finvoice XML`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 <MessageTransmissionDetails>
                     <MessageIdentifier>MSG123</MessageIdentifier>
@@ -118,8 +117,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse SellerCommunicationDetails as top-level element`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 <SellerPartyDetails>
@@ -146,8 +144,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse BuyerCommunicationDetails as top-level element`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 ${getSellerPartyDetailsXml()}
@@ -174,8 +171,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse CountryCode in postal address details`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 <SellerPartyDetails>
@@ -217,8 +213,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse multiple organisation names`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 <SellerPartyDetails>
@@ -242,8 +237,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse multiple invoice rows`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 ${getSellerPartyDetailsXml()}
@@ -280,8 +274,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse VatSpecificationDetails`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 ${getSellerPartyDetailsXml()}
@@ -307,8 +300,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse PaymentTermsDetails`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 ${getSellerPartyDetailsXml()}
@@ -346,8 +338,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse SellerInformationDetails with VAT identifier`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 ${getSellerPartyDetailsXml()}
@@ -369,8 +360,7 @@ class FinvoiceXmlParserTest {
 
     @Test
     fun `should parse AttachmentMessageDetails`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 ${getSellerPartyDetailsXml()}
@@ -395,8 +385,7 @@ class FinvoiceXmlParserTest {
 
     // Helper functions
     private fun createMinimalXml(): String {
-        return """
-            <?xml version="1.0" encoding="UTF-8"?>
+        return """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 ${getMessageTransmissionDetailsXml()}
                 ${getSellerPartyDetailsXml()}

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <Finvoice xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="3.0" xsi:noNamespaceSchemaLocation="Finvoice3.0.xsd">
   <MessageTransmissionDetails>
-    <MessageIdentifier>MSG-2024-001</MessageIdentifier>
     <MessageSenderDetails>
       <FromIdentifier>003712345678</FromIdentifier>
       <FromIntermediator>DABAFIHH</FromIntermediator>
@@ -13,6 +12,7 @@
     <MessageDetails>
       <MessageTimeStamp Format="CCYYMMDD">20240315</MessageTimeStamp>
     </MessageDetails>
+    <MessageIdentifier>MSG-2024-001</MessageIdentifier>
   </MessageTransmissionDetails>
   <SellerPartyDetails>
     <SellerPartyIdentifier>003712345678</SellerPartyIdentifier>

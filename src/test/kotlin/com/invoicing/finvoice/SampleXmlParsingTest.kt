@@ -14,8 +14,7 @@ class SampleXmlParsingTest {
 
     @Test
     fun `should parse invoice with all required fields`() {
-        val xml = """
-            <?xml version="1.0" encoding="UTF-8"?>
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
             <Finvoice Version="3.0">
                 <MessageTransmissionDetails>
                     <MessageIdentifier>MSG001</MessageIdentifier>
@@ -264,8 +263,7 @@ class SampleXmlParsingTest {
     }
 
     // Helper functions to create sample XML documents
-    private fun createMinimalXml(): String = """
-        <?xml version="1.0" encoding="UTF-8"?>
+    private fun createMinimalXml(): String = """<?xml version="1.0" encoding="UTF-8"?>
         <Finvoice Version="3.0">
             <MessageTransmissionDetails>
                 <MessageIdentifier>MSG001</MessageIdentifier>
@@ -275,7 +273,7 @@ class SampleXmlParsingTest {
                 </MessageSenderDetails>
                 <MessageReceiverDetails>
                     <ToIdentifier>003798765432</ToIdentifier>
-                    <ToIntermediator>DABAFIHH</ToIntermediator>
+                    <ToIntermediator>DABAFIHH</ToIdentifier>
                 </MessageReceiverDetails>
                 <MessageDetails>
                     <MessageTimeStamp Format="CCYYMMDD">20240315</MessageTimeStamp>
@@ -332,126 +330,55 @@ class SampleXmlParsingTest {
 
     private fun createXmlWithSellerInfo(): String = createMinimalXml().replace(
         "<InvoiceDetails>",
-        """
-        <SellerInformationDetails>
-            <SellerVatIdentifier>FI12345678</SellerVatIdentifier>
-        </SellerInformationDetails>
-        <InvoiceDetails>
-        """.trimIndent()
+        "<SellerInformationDetails><SellerVatIdentifier>FI12345678</SellerVatIdentifier></SellerInformationDetails><InvoiceDetails>"
     )
 
     private fun createXmlWithBuyerInfo(): String = createMinimalXml().replace(
         "<InvoiceRow>",
-        """
-        <BuyerInformationDetails>
-            <BuyerVatIdentifier>FI98765432</BuyerVatIdentifier>
-        </BuyerInformationDetails>
-        <InvoiceRow>
-        """.trimIndent()
+        "<BuyerInformationDetails><BuyerVatIdentifier>FI98765432</BuyerVatIdentifier></BuyerInformationDetails><InvoiceRow>"
     )
 
     private fun createXmlWithMultipleRows(): String = createMinimalXml().replace(
-        """<InvoiceRow>
-                <ArticleName>Test Product</ArticleName>
-                <DeliveredQuantity>1</DeliveredQuantity>
-                <UnitPriceAmount>100.00</UnitPriceAmount>
-                <RowVatRatePercent>24.00</RowVatRatePercent>
-                <RowVatAmount>24.00</RowVatAmount>
-                <RowVatExcludedAmount>100.00</RowVatExcludedAmount>
-                <RowAmount>124.00</RowAmount>
-            </InvoiceRow>""",
-        """<InvoiceRow>
-                <ArticleName>Item 1</ArticleName>
-                <DeliveredQuantity>1</DeliveredQuantity>
-                <UnitPriceAmount>40.00</UnitPriceAmount>
-                <RowVatRatePercent>24.00</RowVatRatePercent>
-                <RowVatAmount>9.60</RowVatAmount>
-                <RowVatExcludedAmount>40.00</RowVatExcludedAmount>
-                <RowAmount>49.60</RowAmount>
-            </InvoiceRow>
-            <InvoiceRow>
-                <ArticleName>Item 2</ArticleName>
-                <DeliveredQuantity>2</DeliveredQuantity>
-                <UnitPriceAmount>20.00</UnitPriceAmount>
-                <RowVatRatePercent>24.00</RowVatRatePercent>
-                <RowVatAmount>9.60</RowVatAmount>
-                <RowVatExcludedAmount>40.00</RowVatExcludedAmount>
-                <RowAmount>49.60</RowAmount>
-            </InvoiceRow>
-            <InvoiceRow>
-                <ArticleName>Item 3</ArticleName>
-                <DeliveredQuantity>1</DeliveredQuantity>
-                <UnitPriceAmount>20.00</UnitPriceAmount>
-                <RowVatRatePercent>24.00</RowVatRatePercent>
-                <RowVatAmount>4.80</RowVatAmount>
-                <RowVatExcludedAmount>20.00</RowVatExcludedAmount>
-                <RowAmount>24.80</RowAmount>
-            </InvoiceRow>"""
+        "<InvoiceRow><ArticleName>Test Product</ArticleName><DeliveredQuantity>1</DeliveredQuantity><UnitPriceAmount>100.00</UnitPriceAmount><RowVatRatePercent>24.00</RowVatRatePercent><RowVatAmount>24.00</RowVatAmount><RowVatExcludedAmount>100.00</RowVatExcludedAmount><RowAmount>124.00</RowAmount></InvoiceRow>",
+        "<InvoiceRow><ArticleName>Item 1</ArticleName><DeliveredQuantity>1</DeliveredQuantity><UnitPriceAmount>40.00</UnitPriceAmount><RowVatRatePercent>24.00</RowVatRatePercent><RowVatAmount>9.60</RowVatAmount><RowVatExcludedAmount>40.00</RowVatExcludedAmount><RowAmount>49.60</RowAmount></InvoiceRow><InvoiceRow><ArticleName>Item 2</ArticleName><DeliveredQuantity>2</DeliveredQuantity><UnitPriceAmount>20.00</UnitPriceAmount><RowVatRatePercent>24.00</RowVatRatePercent><RowVatAmount>9.60</RowVatAmount><RowVatExcludedAmount>40.00</RowVatExcludedAmount><RowAmount>49.60</RowAmount></InvoiceRow><InvoiceRow><ArticleName>Item 3</ArticleName><DeliveredQuantity>1</DeliveredQuantity><UnitPriceAmount>20.00</UnitPriceAmount><RowVatRatePercent>24.00</RowVatRatePercent><RowVatAmount>4.80</RowVatAmount><RowVatExcludedAmount>20.00</RowVatExcludedAmount><RowAmount>24.80</RowAmount></InvoiceRow>"
     )
 
     private fun createXmlWithDetailedRow(): String = createMinimalXml().replace(
         "<DeliveredQuantity>1</DeliveredQuantity>",
-        """<OfferedQuantity>10</OfferedQuantity>
-                <DeliveredQuantity>8</DeliveredQuantity>
-                <OrderedQuantity>10</OrderedQuantity>
-                <ConfirmedQuantity>8</ConfirmedQuantity>"""
+        "<OfferedQuantity>10</OfferedQuantity><DeliveredQuantity>8</DeliveredQuantity><OrderedQuantity>10</OrderedQuantity><ConfirmedQuantity>8</ConfirmedQuantity>"
     )
 
     private fun createXmlWithRowDiscount(): String = createMinimalXml().replace(
         "<RowVatRatePercent>",
-        """<RowDiscountPercent>10.00</RowDiscountPercent>
-                <RowDiscountAmount>10.00</RowDiscountAmount>
-                <RowDiscountTypeText>Volume discount</RowDiscountTypeText>
-                <RowVatRatePercent>"""
+        "<RowDiscountPercent>10.00</RowDiscountPercent><RowDiscountAmount>10.00</RowDiscountAmount><RowDiscountTypeText>Volume discount</RowDiscountTypeText><RowVatRatePercent>"
     )
 
     private fun createXmlWithDeliveryDetails(): String = createMinimalXml().replace(
         "<InvoiceRow>",
-        """<DeliveryDetails>
-                <DeliveryDate Format="CCYYMMDD">20240320</DeliveryDate>
-                <DeliveryMethodText>Courier</DeliveryMethodText>
-            </DeliveryDetails>
-            <InvoiceRow>"""
+        "<DeliveryDetails><DeliveryDate Format=\"CCYYMMDD\">20240320</DeliveryDate><DeliveryMethodText>Courier</DeliveryMethodText></DeliveryDetails><InvoiceRow>"
     )
 
     private fun createXmlWithDeliveryParty(): String = createMinimalXml().replace(
         "<InvoiceRow>",
-        """<DeliveryPartyDetails>
-                <DeliveryPartyIdentifier>003799999999</DeliveryPartyIdentifier>
-                <DeliveryOrganisationName>Warehouse Location</DeliveryOrganisationName>
-            </DeliveryPartyDetails>
-            <InvoiceRow>"""
+        "<DeliveryPartyDetails><DeliveryPartyIdentifier>003799999999</DeliveryPartyIdentifier><DeliveryOrganisationName>Warehouse Location</DeliveryOrganisationName></DeliveryPartyDetails><InvoiceRow>"
     )
 
     private fun createXmlWithInvoiceRecipient(): String = createMinimalXml().replace(
         "<InvoiceRow>",
-        """<InvoiceRecipientDetails>
-                <InvoiceRecipientPartyIdentifier>003788888888</InvoiceRecipientPartyIdentifier>
-                <InvoiceRecipientOrganisationName>Accounting Department</InvoiceRecipientOrganisationName>
-            </InvoiceRecipientDetails>
-            <InvoiceRow>"""
+        "<InvoiceRecipientDetails><InvoiceRecipientPartyIdentifier>003788888888</InvoiceRecipientPartyIdentifier><InvoiceRecipientOrganisationName>Accounting Department</InvoiceRecipientOrganisationName></InvoiceRecipientDetails><InvoiceRow>"
     )
 
     private fun createXmlWithAttachment(): String = createMinimalXml().replace(
         "</EpiDetails>",
-        """</EpiDetails>
-            <AttachmentMessageDetails>
-                <AttachmentMessageHeaderText>Invoice document</AttachmentMessageHeaderText>
-                <AttachmentMessageFilename>invoice.pdf</AttachmentMessageFilename>
-            </AttachmentMessageDetails>"""
+        "</EpiDetails><AttachmentMessageDetails><AttachmentMessageHeaderText>Invoice document</AttachmentMessageHeaderText><AttachmentMessageFilename>invoice.pdf</AttachmentMessageFilename></AttachmentMessageDetails>"
     )
 
     private fun createXmlWithMultipleDates(): String = createMinimalXml().replace(
         "<InvoiceTotalVatExcludedAmount>",
-        """<InvoicingPeriodStartDate Format="CCYYMMDD">20240301</InvoicingPeriodStartDate>
-                <InvoicingPeriodEndDate Format="CCYYMMDD">20240331</InvoicingPeriodEndDate>
-                <InvoiceTotalVatExcludedAmount>"""
+        "<InvoicingPeriodStartDate Format=\"CCYYMMDD\">20240301</InvoicingPeriodStartDate><InvoicingPeriodEndDate Format=\"CCYYMMDD\">20240331</InvoicingPeriodEndDate><InvoiceTotalVatExcludedAmount>"
     ).replace(
         "</EpiDetails>",
-        """</EpiDetails>
-            <PaymentTermsDetails>
-                <InvoiceDueDate Format="CCYYMMDD">20240414</InvoiceDueDate>
-            </PaymentTermsDetails>"""
+        "</EpiDetails><PaymentTermsDetails><InvoiceDueDate Format=\"CCYYMMDD\">20240414</InvoiceDueDate></PaymentTermsDetails>"
     )
 
     private fun createXmlWithVariousPrecisions(): String = createMinimalXml().replace(
@@ -464,37 +391,21 @@ class SampleXmlParsingTest {
 
     private fun createXmlWithDefinitions(): String = createMinimalXml().replace(
         "<InvoiceTotalVatExcludedAmount>",
-        """<DefinitionDetails>
-                <DefinitionHeaderText>Project Code</DefinitionHeaderText>
-                <DefinitionValue>PRJ-2024-001</DefinitionValue>
-            </DefinitionDetails>
-            <DefinitionDetails>
-                <DefinitionHeaderText>Cost Center</DefinitionHeaderText>
-                <DefinitionValue>CC-100</DefinitionValue>
-            </DefinitionDetails>
-            <InvoiceTotalVatExcludedAmount>"""
+        "<DefinitionDetails><DefinitionHeaderText>Project Code</DefinitionHeaderText><DefinitionValue>PRJ-2024-001</DefinitionValue></DefinitionDetails><DefinitionDetails><DefinitionHeaderText>Cost Center</DefinitionHeaderText><DefinitionValue>CC-100</DefinitionValue></DefinitionDetails><InvoiceTotalVatExcludedAmount>"
     )
 
     private fun createXmlWithFreeText(): String = createMinimalXml().replace(
         "<InvoiceTotalVatExcludedAmount>",
-        """<InvoiceFreeText>Thank you for your business!</InvoiceFreeText>
-                <InvoiceFreeText>Payment terms: Net 30</InvoiceFreeText>
-                <InvoiceTotalVatExcludedAmount>"""
+        "<InvoiceFreeText>Thank you for your business!</InvoiceFreeText><InvoiceFreeText>Payment terms: Net 30</InvoiceFreeText><InvoiceTotalVatExcludedAmount>"
     )
 
     private fun createXmlWithRowFreeText(): String = createMinimalXml().replace(
         "<RowVatRatePercent>",
-        """<RowFreeText>Special handling required</RowFreeText>
-                <RowVatRatePercent>"""
+        "<RowFreeText>Special handling required</RowFreeText><RowVatRatePercent>"
     )
 
     private fun createXmlWithPaymentTerms(): String = createMinimalXml().replace(
         "</EpiDetails>",
-        """</EpiDetails>
-            <PaymentTermsDetails>
-                <PaymentTermsFreeText>Net 30 days, 2% if paid within 10 days</PaymentTermsFreeText>
-                <CashDiscountDate Format="CCYYMMDD">20240325</CashDiscountDate>
-                <CashDiscountPercent>2.00</CashDiscountPercent>
-            </PaymentTermsDetails>"""
+        "</EpiDetails><PaymentTermsDetails><PaymentTermsFreeText>Net 30 days, 2% if paid within 10 days</PaymentTermsFreeText><CashDiscountDate Format=\"CCYYMMDD\">20240325</CashDiscountDate><CashDiscountPercent>2.00</CashDiscountPercent></PaymentTermsDetails>"
     )
 }

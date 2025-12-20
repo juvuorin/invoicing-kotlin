@@ -17,7 +17,7 @@ class FinvoiceXmlGeneratorTest {
         val finvoice = createMinimalFinvoice()
         val xml = generator.generate(finvoice)
 
-        assertTrue(xml.contains("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"))
+        assertTrue(xml.contains("<?xml version=\"1.0\" encoding=\"UTF-8\""))
         assertTrue(xml.contains("<Finvoice"))
         assertTrue(xml.contains("Version=\"3.0\""))
         assertTrue(xml.contains("<MessageIdentifier>MSG123</MessageIdentifier>"))

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git restore:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(gradle test:*)",
+      "Bash(cmd.exe /c gradlew.bat test --tests \"com.invoicing.finvoice.*\")",
+      "Bash(timeout 60 cmd.exe:*)",
+      "Bash(grep:*)",
+      "Bash(for file in src/test/kotlin/com/invoicing/finvoice/*.kt)",
+      "Bash(done)",
+      "Bash(wc:*)",
+      "Bash(kotlinc:*)"
+    ]
+  }
+}

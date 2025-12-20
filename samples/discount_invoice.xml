@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<Finvoice xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="3.0" xsi:noNamespaceSchemaLocation="Finvoice3.0.xsd">
+  <MessageTransmissionDetails>
+    <MessageIdentifier>MSG-2024-003</MessageIdentifier>
+    <MessageSenderDetails>
+      <FromIdentifier>003712345678</FromIdentifier>
+      <FromIntermediator>DABAFIHH</FromIntermediator>
+    </MessageSenderDetails>
+    <MessageReceiverDetails>
+      <ToIdentifier>003798765432</ToIdentifier>
+      <ToIntermediator>DABAFIHH</ToIntermediator>
+    </MessageReceiverDetails>
+    <MessageDetails>
+      <MessageTimeStamp Format="CCYYMMDD">20240325</MessageTimeStamp>
+    </MessageDetails>
+  </MessageTransmissionDetails>
+  <SellerPartyDetails>
+    <SellerPartyIdentifier>003712345678</SellerPartyIdentifier>
+    <SellerOrganisationName>Discount Shop Oy</SellerOrganisationName>
+  </SellerPartyDetails>
+  <InvoiceDetails>
+    <InvoiceTypeCode>INV01</InvoiceTypeCode>
+    <InvoiceNumber>DS-2024-100</InvoiceNumber>
+    <InvoiceDate Format="CCYYMMDD">20240325</InvoiceDate>
+    <InvoiceTotalVatExcludedAmount>90.00</InvoiceTotalVatExcludedAmount>
+    <InvoiceTotalVatAmount>21.60</InvoiceTotalVatAmount>
+    <InvoiceTotalVatIncludedAmount>111.60</InvoiceTotalVatIncludedAmount>
+  </InvoiceDetails>
+  <BuyerPartyDetails>
+    <BuyerPartyIdentifier>003798765432</BuyerPartyIdentifier>
+    <BuyerOrganisationName>Loyal Customer Ltd</BuyerOrganisationName>
+  </BuyerPartyDetails>
+  <InvoiceRow>
+    <ArticleName>Product with discount</ArticleName>
+    <DeliveredQuantity>1</DeliveredQuantity>
+    <UnitPriceAmount>100.00</UnitPriceAmount>
+    <UnitPriceNetAmount>90.00</UnitPriceNetAmount>
+    <RowFreeText>10% loyalty discount applied</RowFreeText>
+    <RowDiscountPercent>10.00</RowDiscountPercent>
+    <RowDiscountAmount>10.00</RowDiscountAmount>
+    <RowVatRatePercent>24.00</RowVatRatePercent>
+    <RowVatAmount>21.60</RowVatAmount>
+    <RowVatExcludedAmount>90.00</RowVatExcludedAmount>
+    <RowAmount>111.60</RowAmount>
+  </InvoiceRow>
+  <EpiDetails>
+    <EpiIdentificationDetails>
+      <EpiDate Format="CCYYMMDD">20240325</EpiDate>
+      <EpiReference>DS100</EpiReference>
+    </EpiIdentificationDetails>
+    <EpiPartyDetails>
+      <EpiBfiPartyDetails>
+        <EpiBfiIdentifier>DABAFIHH</EpiBfiIdentifier>
+      </EpiBfiPartyDetails>
+      <EpiBeneficiaryPartyDetails>
+        <EpiNameAddressDetails>Discount Shop Oy</EpiNameAddressDetails>
+        <EpiAccountID IdentificationSchemeName="IBAN">FI3398765400000456</EpiAccountID>
+      </EpiBeneficiaryPartyDetails>
+    </EpiPartyDetails>
+    <EpiPaymentInstructionDetails>
+      <EpiRemittanceInfoIdentifier>DS100</EpiRemittanceInfoIdentifier>
+      <EpiInstructedAmount>111.60</EpiInstructedAmount>
+      <EpiCharge ChargeOption="SHA"/>
+      <EpiDateOptionDate Format="CCYYMMDD">20240410</EpiDateOptionDate>
+    </EpiPaymentInstructionDetails>
+  </EpiDetails>
+  <PaymentTermsDetails>
+    <PaymentTermsFreeText>Net 14 days, 2% discount if paid within 7 days</PaymentTermsFreeText>
+    <InvoiceDueDate Format="CCYYMMDD">20240410</InvoiceDueDate>
+    <CashDiscountDate Format="CCYYMMDD">20240401</CashDiscountDate>
+    <CashDiscountPercent>2.00</CashDiscountPercent>
+  </PaymentTermsDetails>
+</Finvoice>

@@ -63,7 +63,91 @@ class FinvoiceXsdValidationTest {
         validateXml(regenerated)
     }
 
-    private fun validateXml(xml: String) {
+    @Test
+    fun `sample consulting invoice XML should be valid against XSD`() {
+        val sampleFile = File("samples/consulting_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val xml = sampleFile.readText()
+        validateXml(xml, "consulting_invoice.xml")
+    }
+
+    @Test
+    fun `sample product invoice XML should be valid against XSD`() {
+        val sampleFile = File("samples/product_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val xml = sampleFile.readText()
+        validateXml(xml, "product_invoice.xml")
+    }
+
+    @Test
+    fun `sample discount invoice XML should be valid against XSD`() {
+        val sampleFile = File("samples/discount_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val xml = sampleFile.readText()
+        validateXml(xml, "discount_invoice.xml")
+    }
+
+    @Test
+    fun `sample delivery invoice XML should be valid against XSD`() {
+        val sampleFile = File("samples/delivery_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val xml = sampleFile.readText()
+        validateXml(xml, "delivery_invoice.xml")
+    }
+
+    @Test
+    fun `sample consulting invoice should parse and regenerate correctly`() {
+        val sampleFile = File("samples/consulting_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val parser = FinvoiceXmlParser()
+        val parsed = parser.parse(sampleFile.readText())
+        val regenerated = generator.generate(parsed)
+
+        validateXml(regenerated, "consulting_invoice.xml (regenerated)")
+    }
+
+    @Test
+    fun `sample product invoice should parse and regenerate correctly`() {
+        val sampleFile = File("samples/product_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val parser = FinvoiceXmlParser()
+        val parsed = parser.parse(sampleFile.readText())
+        val regenerated = generator.generate(parsed)
+
+        validateXml(regenerated, "product_invoice.xml (regenerated)")
+    }
+
+    @Test
+    fun `sample discount invoice should parse and regenerate correctly`() {
+        val sampleFile = File("samples/discount_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val parser = FinvoiceXmlParser()
+        val parsed = parser.parse(sampleFile.readText())
+        val regenerated = generator.generate(parsed)
+
+        validateXml(regenerated, "discount_invoice.xml (regenerated)")
+    }
+
+    @Test
+    fun `sample delivery invoice should parse and regenerate correctly`() {
+        val sampleFile = File("samples/delivery_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val parser = FinvoiceXmlParser()
+        val parsed = parser.parse(sampleFile.readText())
+        val regenerated = generator.generate(parsed)
+
+        validateXml(regenerated, "delivery_invoice.xml (regenerated)")
+    }
+
+    private fun validateXml(xml: String, filename: String? = null) {
         if (!xsdFile.exists()) {
             println("WARNING: XSD file not found, skipping validation")
             return
@@ -75,9 +159,11 @@ class FinvoiceXsdValidationTest {
 
         try {
             validator.validate(StreamSource(StringReader(xml)))
-            println("✓ XML is valid against Finvoice 3.0 XSD")
+            val fileInfo = filename?.let { " ($it)" } ?: ""
+            println("✓ XML is valid against Finvoice 3.0 XSD$fileInfo")
         } catch (e: Exception) {
-            fail("XML failed XSD validation: ${e.message}")
+            val fileInfo = filename?.let { " ($it)" } ?: ""
+            fail("XML failed XSD validation$fileInfo: ${e.message}")
         }
     }
 
@@ -125,7 +211,7 @@ class FinvoiceXsdValidationTest {
             invoiceRows = listOf(
                 InvoiceRow(
                     articleName = "Test Product",
-                    deliveredQuantity = BigDecimal("1"),
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("1"))),
                     unitPriceAmount = BigDecimal("100.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("24.00"),
@@ -213,7 +299,7 @@ class FinvoiceXsdValidationTest {
                 InvoiceRow(
                     articleName = "Product A",
                     articleIdentifier = "PROD-A-001",
-                    deliveredQuantity = BigDecimal("1"),
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("1"))),
                     unitPriceAmount = BigDecimal("100.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("24.00"),
@@ -223,7 +309,7 @@ class FinvoiceXsdValidationTest {
                 InvoiceRow(
                     articleName = "Product B",
                     articleIdentifier = "PROD-B-001",
-                    deliveredQuantity = BigDecimal("2"),
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("2"))),
                     unitPriceAmount = BigDecimal("100.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("48.00"),

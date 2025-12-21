@@ -56,3 +56,12 @@ kotlin {
 application {
     mainClass.set("com.invoicing.ApplicationKt")
 }
+
+// Task to run the Finvoice parser tool
+tasks.register<JavaExec>("parseFinvoice") {
+    group = "finvoice"
+    description = "Parse a Finvoice XML file and display the resulting objects"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.invoicing.finvoice.FinvoiceParserToolKt")
+    standardInput = System.`in`
+}

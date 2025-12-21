@@ -65,7 +65,7 @@
   </InvoiceDetails>
   <InvoiceRow>
     <ArticleName>Consulting services</ArticleName>
-    <ArticleDescription>Software architecture consulting</ArticleDescription>
+    <ArticleDescription>Software architecture consulting - March 2024</ArticleDescription>
     <DeliveredQuantity>40</DeliveredQuantity>
     <UnitPriceAmount AmountCurrencyIdentifier="EUR">25,00</UnitPriceAmount>
     <RowVatRatePercent>24,00</RowVatRatePercent>

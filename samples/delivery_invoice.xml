@@ -80,7 +80,7 @@
   </InvoiceDetails>
   <InvoiceRow>
     <ArticleName>Express Delivery Service</ArticleName>
-    <ArticleDescription>Overnight express delivery</ArticleDescription>
+    <ArticleDescription>Overnight express delivery - Delivered on 2024-03-27</ArticleDescription>
     <DeliveredQuantity>1</DeliveredQuantity>
     <UnitPriceAmount AmountCurrencyIdentifier="EUR">500,00</UnitPriceAmount>
     <RowDeliveryDate Format="CCYYMMDD">20240327</RowDeliveryDate>

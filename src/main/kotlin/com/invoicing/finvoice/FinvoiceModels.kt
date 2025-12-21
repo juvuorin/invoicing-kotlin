@@ -73,7 +73,8 @@ data class Finvoice(
 data class MessageTransmissionDetails(
     val messageSenderDetails: MessageSenderDetails,
     val messageReceiverDetails: MessageReceiverDetails,
-    val messageDetails: MessageDetails
+    val messageDetails: MessageDetails,
+    val specificationIdentifier: String? = null
 )
 
 data class MessageSenderDetails(
@@ -96,10 +97,13 @@ data class MessageDetails(
 // Party Details
 data class SellerPartyDetails(
     val sellerPartyIdentifier: String,
+    val sellerPartyIdentifierUrlText: String? = null,
     val sellerOrganisationName: List<String>? = null,
     val sellerOrganisationTradingName: String? = null,
+    val sellerOrganisationTaxCode: String? = null,
+    val sellerOrganisationTaxCodeUrlText: String? = null,
     val sellerOrganisationDepartment: List<String>? = null,
-    val sellerCode: String? = null,
+    val sellerCode: List<String>? = null,
     val sellerPostalAddressDetails: SellerPostalAddressDetails? = null
 )
 
@@ -109,6 +113,7 @@ data class SellerPostalAddressDetails(
     val sellerPostCodeIdentifier: String? = null,
     val sellerCountryCode: String? = null,
     val sellerCountryName: String? = null,
+    val sellerCountrySubdivision: String? = null,
     val sellerPostOfficeBoxIdentifier: String? = null
 )
 
@@ -139,6 +144,7 @@ data class SellerOfficialPostalAddressDetails(
     val sellerOfficialPostCodeIdentifier: String? = null,
     val sellerOfficialCountryCode: String? = null,
     val sellerOfficialCountryName: String? = null,
+    val sellerOfficialCountrySubdivision: String? = null,
     val sellerOfficialPostOfficeBoxIdentifier: String? = null
 )
 
@@ -156,6 +162,7 @@ data class BuyerPartyDetails(
     val buyerPartyIdentifier: String,
     val buyerOrganisationName: List<String>? = null,
     val buyerOrganisationTradingName: String? = null,
+    val buyerOrganisationTaxCode: String? = null,
     val buyerOrganisationDepartment: List<String>? = null,
     val buyerCode: String? = null,
     val buyerPostalAddressDetails: BuyerPostalAddressDetails? = null
@@ -167,6 +174,7 @@ data class BuyerPostalAddressDetails(
     val buyerPostCodeIdentifier: String? = null,
     val buyerCountryCode: String? = null,
     val buyerCountryName: String? = null,
+    val buyerCountrySubdivision: String? = null,
     val buyerPostOfficeBoxIdentifier: String? = null
 )
 
@@ -180,6 +188,7 @@ data class BuyerCommunicationDetails(
 data class DeliveryPartyDetails(
     val deliveryPartyIdentifier: String,
     val deliveryOrganisationName: List<String>? = null,
+    val deliveryOrganisationTaxCode: String? = null,
     val deliveryOrganisationDepartment: List<String>? = null,
     val deliveryCode: String? = null,
     val deliveryPostalAddressDetails: DeliveryPostalAddressDetails? = null
@@ -191,6 +200,7 @@ data class DeliveryPostalAddressDetails(
     val deliveryPostCodeIdentifier: String? = null,
     val deliveryCountryCode: String? = null,
     val deliveryCountryName: String? = null,
+    val deliveryCountrySubdivision: String? = null,
     val deliveryPostOfficeBoxIdentifier: String? = null
 )
 
@@ -234,8 +244,28 @@ data class DeliveryPeriodDetails(
 )
 
 data class ShipmentPartyDetails(
-    val shipmentPartyIdentifier: String? = null,
-    val shipmentPartyName: String? = null
+    val shipmentOrganisationName: List<String>? = null,
+    val shipmentOrganisationDepartment: List<String>? = null,
+    val shipmentOrganisationTaxCode: String? = null,
+    val shipmentSiteCode: String? = null,
+    val shipmentCode: String? = null,
+    val shipmentPostalAddressDetails: ShipmentPostalAddressDetails? = null
+)
+
+data class ShipmentPostalAddressDetails(
+    val shipmentStreetName: List<String>? = null,
+    val shipmentTownName: String? = null,
+    val shipmentPostCodeIdentifier: String? = null,
+    val shipmentCountryCode: String? = null,
+    val shipmentCountryName: String? = null
+)
+
+data class DelivererDetails(
+    val delivererIdentifier: String? = null,
+    val delivererName: List<String>? = null,
+    val delivererCountryCode: String? = null,
+    val delivererCountryName: String? = null,
+    val delivererCountrySubdivision: String? = null
 )
 
 data class ManufacturerPartyDetails(
@@ -288,9 +318,16 @@ data class AnyPartyDetails(
     val anyPartyText: String,
     val anyPartyIdentifier: String? = null,
     val anyPartyOrganisationName: List<String>? = null,
+    val anyPartyOrganisationTaxCode: String? = null,
     val anyPartyOrganisationDepartment: List<String>? = null,
     val anyPartyCode: String? = null,
-    val anyPartyPostalAddressDetails: AnyPartyPostalAddressDetails? = null
+    val anyPartyPostalAddressDetails: AnyPartyPostalAddressDetails? = null,
+    val anyPartyOrganisationUnitNumber: String? = null,
+    val anyPartySiteCode: String? = null,
+    val anyPartyContactPersonName: String? = null,
+    val anyPartyContactPersonFunction: List<String>? = null,
+    val anyPartyContactPersonDepartment: List<String>? = null,
+    val anyPartyCommunicationDetails: AnyPartyCommunicationDetails? = null
 )
 
 data class AnyPartyPostalAddressDetails(
@@ -298,7 +335,16 @@ data class AnyPartyPostalAddressDetails(
     val anyPartyTownName: String? = null,
     val anyPartyPostCodeIdentifier: String? = null,
     val anyPartyCountryCode: String? = null,
-    val anyPartyCountryName: String? = null
+    val anyPartyCountryName: String? = null,
+    val anyPartyCountrySubdivision: String? = null,
+    val anyPartyPostOfficeBoxIdentifier: String? = null
+)
+
+data class AnyPartyCommunicationDetails(
+    val anyPartyPhoneNumberIdentifier: String? = null,
+    val anyPartyFaxNumberIdentifier: String? = null,
+    val anyPartyEmailaddressIdentifier: String? = null,
+    val anyPartyWebaddressIdentifier: String? = null
 )
 
 // Invoice Details
@@ -350,6 +396,7 @@ data class InvoiceDetails(
     val invoiceTotalVatAccountingAmount: BigDecimal? = null,
     val invoiceTotalVatIncludedAmount: BigDecimal,
     val invoiceTotalRoundoffAmount: BigDecimal? = null,
+    val reducedInvoiceVatIncludedAmount: BigDecimal? = null,
     val invoicePaidAmount: BigDecimal? = null,
     val exchangeRate: BigDecimal? = null,
     val otherCurrencyAmountVatExcludedAmount: BigDecimal? = null,
@@ -394,14 +441,22 @@ data class VatSpecificationDetails(
 
 data class PaymentTermsDetails(
     val paymentTermsFreeText: String? = null,
+    val freeText: List<String>? = null,
     val invoiceDueDate: LocalDate? = null,
     val cashDiscountDate: LocalDate? = null,
     val cashDiscountBaseAmount: BigDecimal? = null,
     val cashDiscountPercent: BigDecimal? = null,
     val cashDiscountAmount: BigDecimal? = null,
+    val cashDiscountExcludingVatAmount: BigDecimal? = null,
     val cashDiscountVatAmount: BigDecimal? = null,
+    val cashDiscountVatDetails: List<CashDiscountVatDetail>? = null,
     val cashDiscountIncludingVatAmount: BigDecimal? = null,
     val paymentOverDueFineDetails: List<PaymentOverDueFineDetails>? = null
+)
+
+data class CashDiscountVatDetail(
+    val cashDiscountVatPercent: BigDecimal,
+    val cashDiscountVatAmount: BigDecimal
 )
 
 data class PaymentOverDueFineDetails(
@@ -432,18 +487,28 @@ data class ChargeDetails(
 
 // Invoice Row
 data class InvoiceRow(
+    val rowSubIdentifier: String? = null,
+    val invoicedObjectID: InvoicedObjectID? = null,
     val articleIdentifier: String? = null,
-    val articleGroupIdentifier: String? = null,
+    val articleGroupIdentifier: List<String>? = null,
     val articleName: String,
-    val articleDescription: List<String>? = null,
+    val articleDescription: String? = null,  // XSD: maxOccurs=1 (default)
     val articleInfoUrlText: String? = null,
     val buyerArticleIdentifier: String? = null,
     val eanCode: String? = null,
+    val serialNumberIdentifier: String? = null,
     val discountedUnitPrice: String? = null,
     val unitCode: String? = null,
+    val offeredQuantity: List<BigDecimal>? = null,
     val orderedQuantity: BigDecimal? = null,
-    val deliveredQuantity: BigDecimal,
+    val deliveredQuantity: List<Quantity>? = null,
+    val postDeliveredQuantity: BigDecimal? = null,
+    val invoicedQuantity: List<BigDecimal>? = null,
+    val creditRequestedQuantity: BigDecimal? = null,
+    val returnedQuantity: BigDecimal? = null,
     val confirmedQuantity: BigDecimal? = null,
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null,
     val packagedQuantity: BigDecimal? = null,
     val materialAmount: BigDecimal? = null,
     val operationAmount: BigDecimal? = null,
@@ -465,7 +530,15 @@ data class InvoiceRow(
     val rowProjectReferenceIdentifier: String? = null,
     val rowOriginalInvoiceIdentifier: String? = null,
     val rowOriginalInvoiceDate: LocalDate? = null,
+    val originalInvoiceReference: List<OriginalInvoiceReferenceRow>? = null,
+    val rowDeliveryIdentifier: String? = null,
+    val rowDeliveryIdentifierUrlText: String? = null,
     val rowActionCode: String? = null,
+    val rowQuotationIdentifierUrlText: String? = null,
+    val rowAgreementIdentifierUrlText: String? = null,
+    val rowRequestOfQuotationIdentifierUrlText: String? = null,
+    val rowPriceListIdentifier: String? = null,
+    val rowPriceListIdentifierUrlText: String? = null,
     val rowDefinitionDetails: List<RowDefinitionDetails>? = null,
     val rowSellerAccountText: String? = null,
     val rowNormalProposedAccountIdentifier: String? = null,
@@ -530,7 +603,37 @@ data class InvoiceRow(
     val rowPreviousMeterReadingDate: LocalDate? = null,
     val rowLatestMeterReadingDate: LocalDate? = null,
     val rowMeasuredQuantity: BigDecimal? = null,
+    val rowCalculatedQuantity: BigDecimal? = null,
+    val rowDelivererIdentifier: String? = null,
+    val rowDelivererName: List<String>? = null,
+    val rowDelivererCountryCode: String? = null,
+    val rowDelivererCountryName: String? = null,
+    val rowDelivererCountrySubdivision: String? = null,
+    val rowTransactionDetails: RowTransactionDetails? = null,
     val subInvoiceRow: List<SubInvoiceRow>? = null
+)
+
+// New complex types for InvoiceRow
+data class InvoicedObjectID(
+    val identifier: String,
+    val schemeIdentifier: String? = null
+)
+
+data class Quantity(
+    val amount: BigDecimal,
+    val quantityType: String? = null
+)
+
+data class OriginalInvoiceReferenceRow(
+    val originalInvoiceReferenceIdentifier: String,
+    val originalInvoiceReferenceDate: LocalDate? = null
+)
+
+data class RowTransactionDetails(
+    val rowTransactionTypeCode: String,
+    val rowTransactionTypeText: String? = null,
+    val rowTransactionIdentifier: String? = null,
+    val rowTransactionDate: LocalDate? = null
 )
 
 data class RowDefinitionDetails(
@@ -593,23 +696,86 @@ data class RowShipmentPartyDetails(
 )
 
 data class SubInvoiceRow(
+    val subIdentifier: String? = null,
+    val subRowPositionIdentifier: String? = null,
+    val subInvoicedObjectID: InvoicedObjectID? = null,
     val subArticleIdentifier: String? = null,
+    val subArticleGroupIdentifier: List<String>? = null,
     val subArticleName: String,
     val subArticleDescription: List<String>? = null,
-    val subUnitCode: String? = null,
-    val subDeliveredQuantity: BigDecimal,
-    val subUnitPriceAmount: BigDecimal,
-    val subRowIdentifier: String? = null,
-    val subRowPositionIdentifier: String? = null,
+    val subArticleInfoUrlText: String? = null,
+    val subBuyerArticleIdentifier: String? = null,
+    val subEanCode: String? = null,
+    val subRowRegistrationNumberIdentifier: String? = null,
+    val subSerialNumberIdentifier: String? = null,
+    val subRowActionCode: String? = null,
     val subRowDefinitionDetails: List<SubRowDefinitionDetails>? = null,
+    val subOfferedQuantity: List<BigDecimal>? = null,
+    val subOrderedQuantity: BigDecimal? = null,
+    val subDeliveredQuantity: List<Quantity>? = null,
+    val subPostDeliveredQuantity: BigDecimal? = null,
+    val subInvoicedQuantity: List<BigDecimal>? = null,
+    val subCreditRequestedQuantity: BigDecimal? = null,
+    val subReturnedQuantity: BigDecimal? = null,
+    val subConfirmedQuantity: BigDecimal? = null,
+    val subStartDate: LocalDate? = null,
+    val subEndDate: LocalDate? = null,
+    val subUnitCode: String? = null,
+    val subUnitPriceAmount: BigDecimal,
+    val subUnitPriceDiscountAmount: BigDecimal? = null,
+    val subUnitPriceNetAmount: BigDecimal? = null,
+    val subUnitPriceVatIncludedAmount: BigDecimal? = null,
+    val subUnitPriceBaseQuantity: BigDecimal? = null,
+    val subRowIdentifier: String? = null,
+    val subRowIdentifierUrlText: String? = null,
+    val subRowIdentifierDate: LocalDate? = null,
+    val subRowOrderPositionIdentifier: String? = null,
+    val subRowOrdererName: String? = null,
+    val subRowSalesPersonName: String? = null,
+    val subRowOrderConfirmationIdentifier: String? = null,
+    val subRowOrderConfirmationDate: LocalDate? = null,
+    val subRowBuyerReferenceIdentifier: String? = null,
+    val subRowProjectReferenceIdentifier: String? = null,
+    val subOriginalInvoiceNumber: String? = null,
+    val subOriginalInvoiceDate: LocalDate? = null,
+    val subOriginalInvoiceReference: List<OriginalInvoiceReferenceRow>? = null,
+    val subRowDeliveryIdentifier: String? = null,
+    val subRowDeliveryIdentifierUrlText: String? = null,
+    val subRowQuotationIdentifier: String? = null,
+    val subRowQuotationIdentifierUrlText: String? = null,
+    val subRowAgreementIdentifier: String? = null,
+    val subRowAgreementIdentifierUrlText: String? = null,
+    val subRowRequestOfQuotationIdentifier: String? = null,
+    val subRowRequestOfQuotationIdentifierUrlText: String? = null,
+    val subRowPriceListIdentifier: String? = null,
+    val subRowPriceListIdentifierUrlText: String? = null,
     val subRowDeliveryDate: LocalDate? = null,
+    val subRowDeliveryDetails: SubRowDeliveryDetails? = null,
+    val subRowShortProposedAccountIdentifier: String? = null,
+    val subRowNormalProposedAccountIdentifier: String? = null,
+    val subRowProposedAccountText: String? = null,
+    val subRowAccountDimensionText: String? = null,
+    val subRowSellerAccountText: String? = null,
+    val subRowFreeText: List<String>? = null,
+    val subRowVatFreeText: String? = null,
+    val subRowDiscountPercent: BigDecimal? = null,
+    val subRowDiscountAmount: BigDecimal? = null,
+    val subRowDiscountBaseAmount: BigDecimal? = null,
+    val subRowDiscountTypeCode: String? = null,
+    val subRowDiscountTypeText: String? = null,
+    val subRowProgressiveDiscountDetails: List<RowProgressiveDiscountDetails>? = null,
+    val subRowChargePercent: BigDecimal? = null,
+    val subRowChargeAmount: BigDecimal? = null,
+    val subRowChargeBaseAmount: BigDecimal? = null,
+    val subRowChargeTypeCode: String? = null,
+    val subRowChargeTypeText: String? = null,
     val subRowVatRatePercent: BigDecimal,
     val subRowVatAmount: BigDecimal,
     val subRowVatCode: String? = null,
     val subRowVatExcludedAmount: BigDecimal,
     val subRowAmount: BigDecimal,
-    val subRowDeliveryDetails: SubRowDeliveryDetails? = null,
-    val subRowFreeText: List<String>? = null
+    val subRowCalculatedQuantity: BigDecimal? = null,
+    val subRowTransactionDetails: RowTransactionDetails? = null
 )
 
 data class SubRowDefinitionDetails(
@@ -638,7 +804,9 @@ data class EpiDetails(
 data class EpiIdentificationDetails(
     val epiDate: LocalDate,
     val epiReference: String,
-    val epiUrl: String? = null
+    val epiEmail: String? = null,
+    val epiUrl: String? = null,
+    val epiOrderInfo: List<String>? = null
 )
 
 data class EpiPartyDetails(
@@ -647,10 +815,12 @@ data class EpiPartyDetails(
 )
 
 data class EpiBfiPartyDetails(
-    val epiBfiIdentifier: String
+    val epiBfiIdentifier: String,
+    val epiBfiName: String? = null
 )
 
 data class EpiBeneficiaryPartyDetails(
+    val epiBei: String? = null,
     val epiNameAddressDetails: String,
     val epiAccountID: EpiAccountID
 )
@@ -661,11 +831,15 @@ data class EpiAccountID(
 )
 
 data class EpiPaymentInstructionDetails(
+    val epiPaymentInstructionId: String? = null,
+    val epiTransactionTypeCode: String? = null,
+    val epiInstructionCode: String? = null,
     val epiRemittanceInfoIdentifier: String,
     val epiInstructedAmount: BigDecimal,
     val epiCharge: String,
     val epiDateOptionDate: LocalDate,
-    val epiPaymentMeanCode: String? = null
+    val epiPaymentMeanCode: String? = null,
+    val epiPaymentMeansText: String? = null
 )
 
 // Payment, Specification, and Other Details
@@ -686,11 +860,14 @@ data class PaymentStatusDetails(
 data class PartialPaymentDetails(
     val paidAmount: BigDecimal,
     val paidVatExcludedAmount: BigDecimal? = null,
-    val unPaidAmount: BigDecimal? = null,
+    val unPaidAmount: BigDecimal,
     val unPaidVatExcludedAmount: BigDecimal? = null,
     val interestPercent: BigDecimal? = null,
-    val invoiceDueDate: LocalDate? = null,
-    val paymentDate: LocalDate? = null
+    val prosessingCostsAmount: BigDecimal? = null,
+    val partialPaymentVatIncludedAmount: List<BigDecimal>? = null,
+    val partialPaymentVatExcludedAmount: List<BigDecimal>? = null,
+    val partialPaymentDueDate: List<LocalDate>? = null,
+    val partialPaymentReferenceIdentifier: List<String>? = null
 )
 
 data class FactoringAgreementDetails(

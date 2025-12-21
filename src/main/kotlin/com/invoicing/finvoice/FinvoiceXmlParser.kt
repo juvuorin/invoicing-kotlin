@@ -109,17 +109,21 @@ class FinvoiceXmlParser {
                     refToMessageIdentifier = getOptionalText(it, "RefToMessageIdentifier"),
                     implementationCode = getOptionalText(it, "ImplementationCode")
                 )
-            }
+            },
+            specificationIdentifier = getOptionalText(element, "SpecificationIdentifier")
         )
     }
 
     private fun parseSellerPartyDetails(element: Element): SellerPartyDetails {
         return SellerPartyDetails(
             sellerPartyIdentifier = getRequiredText(element, "SellerPartyIdentifier"),
+            sellerPartyIdentifierUrlText = getOptionalText(element, "SellerPartyIdentifierUrlText"),
             sellerOrganisationName = getTextList(element, "SellerOrganisationName"),
             sellerOrganisationTradingName = getOptionalText(element, "SellerOrganisationTradingName"),
+            sellerOrganisationTaxCode = getOptionalText(element, "SellerOrganisationTaxCode"),
+            sellerOrganisationTaxCodeUrlText = getOptionalText(element, "SellerOrganisationTaxCodeUrlText"),
             sellerOrganisationDepartment = getTextList(element, "SellerOrganisationDepartment"),
-            sellerCode = getOptionalText(element, "SellerCode"),
+            sellerCode = getTextList(element, "SellerCode"),
             sellerPostalAddressDetails = parseOptional(element, "SellerPostalAddressDetails") { parseSellerPostalAddressDetails(it) }
         )
     }
@@ -129,8 +133,9 @@ class FinvoiceXmlParser {
             sellerStreetName = getTextList(element, "SellerStreetName"),
             sellerTownName = getOptionalText(element, "SellerTownName"),
             sellerPostCodeIdentifier = getOptionalText(element, "SellerPostCodeIdentifier"),
-            sellerCountryCode = getOptionalText(element, "SellerCountryCode"),
-            sellerCountryName = getOptionalText(element, "SellerCountryName"),
+            sellerCountryCode = getOptionalText(element, "CountryCode"),
+            sellerCountryName = getOptionalText(element, "CountryName"),
+            sellerCountrySubdivision = getOptionalText(element, "CountrySubdivision"),
             sellerPostOfficeBoxIdentifier = getOptionalText(element, "SellerPostOfficeBoxIdentifier")
         )
     }
@@ -225,6 +230,7 @@ class FinvoiceXmlParser {
             buyerPartyIdentifier = getRequiredText(element, "BuyerPartyIdentifier"),
             buyerOrganisationName = getTextList(element, "BuyerOrganisationName"),
             buyerOrganisationTradingName = getOptionalText(element, "BuyerOrganisationTradingName"),
+            buyerOrganisationTaxCode = getOptionalText(element, "BuyerOrganisationTaxCode"),
             buyerOrganisationDepartment = getTextList(element, "BuyerOrganisationDepartment"),
             buyerCode = getOptionalText(element, "BuyerCode"),
             buyerPostalAddressDetails = parseOptional(element, "BuyerPostalAddressDetails") { parseBuyerPostalAddressDetails(it) }
@@ -236,8 +242,9 @@ class FinvoiceXmlParser {
             buyerStreetName = getTextList(element, "BuyerStreetName"),
             buyerTownName = getOptionalText(element, "BuyerTownName"),
             buyerPostCodeIdentifier = getOptionalText(element, "BuyerPostCodeIdentifier"),
-            buyerCountryCode = getOptionalText(element, "BuyerCountryCode"),
-            buyerCountryName = getOptionalText(element, "BuyerCountryName"),
+            buyerCountryCode = getOptionalText(element, "CountryCode"),
+            buyerCountryName = getOptionalText(element, "CountryName"),
+            buyerCountrySubdivision = getOptionalText(element, "CountrySubdivision"),
             buyerPostOfficeBoxIdentifier = getOptionalText(element, "BuyerPostOfficeBoxIdentifier")
         )
     }
@@ -255,6 +262,7 @@ class FinvoiceXmlParser {
         return DeliveryPartyDetails(
             deliveryPartyIdentifier = getRequiredText(element, "DeliveryPartyIdentifier"),
             deliveryOrganisationName = getTextList(element, "DeliveryOrganisationName"),
+            deliveryOrganisationTaxCode = getOptionalText(element, "DeliveryOrganisationTaxCode"),
             deliveryOrganisationDepartment = getTextList(element, "DeliveryOrganisationDepartment"),
             deliveryCode = getOptionalText(element, "DeliveryCode"),
             deliveryPostalAddressDetails = parseOptional(element, "DeliveryPostalAddressDetails") { parseDeliveryPostalAddressDetails(it) }
@@ -266,8 +274,9 @@ class FinvoiceXmlParser {
             deliveryStreetName = getTextList(element, "DeliveryStreetName"),
             deliveryTownName = getOptionalText(element, "DeliveryTownName"),
             deliveryPostCodeIdentifier = getOptionalText(element, "DeliveryPostCodeIdentifier"),
-            deliveryCountryCode = getOptionalText(element, "DeliveryCountryCode"),
-            deliveryCountryName = getOptionalText(element, "DeliveryCountryName"),
+            deliveryCountryCode = getOptionalText(element, "CountryCode"),
+            deliveryCountryName = getOptionalText(element, "CountryName"),
+            deliveryCountrySubdivision = getOptionalText(element, "CountrySubdivision"),
             deliveryPostOfficeBoxIdentifier = getOptionalText(element, "DeliveryPostOfficeBoxIdentifier")
         )
     }
@@ -292,8 +301,20 @@ class FinvoiceXmlParser {
             },
             shipmentPartyDetails = parseOptional(element, "ShipmentPartyDetails") {
                 ShipmentPartyDetails(
-                    shipmentPartyIdentifier = getOptionalText(it, "ShipmentPartyIdentifier"),
-                    shipmentPartyName = getOptionalText(it, "ShipmentPartyName")
+                    shipmentOrganisationName = getTextList(it, "ShipmentOrganisationName"),
+                    shipmentOrganisationDepartment = getTextList(it, "ShipmentOrganisationDepartment"),
+                    shipmentOrganisationTaxCode = getOptionalText(it, "ShipmentOrganisationTaxCode"),
+                    shipmentSiteCode = getOptionalText(it, "ShipmentSiteCode"),
+                    shipmentCode = getOptionalText(it, "ShipmentCode"),
+                    shipmentPostalAddressDetails = parseOptional(it, "ShipmentPostalAddressDetails") { addr ->
+                        ShipmentPostalAddressDetails(
+                            shipmentStreetName = getTextList(addr, "ShipmentStreetName"),
+                            shipmentTownName = getOptionalText(addr, "ShipmentTownName"),
+                            shipmentPostCodeIdentifier = getOptionalText(addr, "ShipmentPostCodeIdentifier"),
+                            shipmentCountryCode = getOptionalText(addr, "CountryCode"),
+                            shipmentCountryName = getOptionalText(addr, "CountryName")
+                        )
+                    }
                 )
             },
             deliveryMethodText = getOptionalText(element, "DeliveryMethodText"),
@@ -514,11 +535,14 @@ class FinvoiceXmlParser {
         return PartialPaymentDetails(
             paidAmount = getRequiredAmount(element, "PaidAmount"),
             paidVatExcludedAmount = getOptionalAmount(element, "PaidVatExcludedAmount"),
-            unPaidAmount = getOptionalAmount(element, "UnPaidAmount"),
+            unPaidAmount = getRequiredAmount(element, "UnPaidAmount"),
             unPaidVatExcludedAmount = getOptionalAmount(element, "UnPaidVatExcludedAmount"),
             interestPercent = getOptionalBigDecimal(element, "InterestPercent"),
-            invoiceDueDate = getOptionalDate(element, "InvoiceDueDate"),
-            paymentDate = getOptionalDate(element, "PaymentDate")
+            partialPaymentVatIncludedAmount = getAmountList(element, "PartialPaymentVatIncludedAmount"),
+            partialPaymentVatExcludedAmount = getAmountList(element, "PartialPaymentVatExcludedAmount"),
+            partialPaymentDueDate = getDateList(element, "PartialPaymentDueDate"),
+            partialPaymentReferenceIdentifier = getTextList(element, "PartialPaymentReferenceIdentifier"),
+            prosessingCostsAmount = getOptionalAmount(element, "ProsessingCostsAmount")
         )
     }
 
@@ -539,10 +563,10 @@ class FinvoiceXmlParser {
     private fun parseInvoiceRow(element: Element): InvoiceRow {
         return InvoiceRow(
             articleIdentifier = getOptionalText(element, "ArticleIdentifier"),
-            articleGroupIdentifier = getOptionalText(element, "ArticleGroupIdentifier"),
+            articleGroupIdentifier = getTextList(element, "ArticleGroupIdentifier"),
             articleName = getRequiredText(element, "ArticleName"),
-            articleDescription = getTextList(element, "ArticleDescription"),
-            deliveredQuantity = getRequiredBigDecimal(element, "DeliveredQuantity"),
+            articleDescription = getOptionalText(element, "ArticleDescription"),
+            deliveredQuantity = parseQuantityList(element, "DeliveredQuantity"),
             unitPriceAmount = getRequiredAmount(element, "UnitPriceAmount"),
             rowVatRatePercent = getRequiredBigDecimal(element, "RowVatRatePercent"),
             rowVatAmount = getRequiredAmount(element, "RowVatAmount"),
@@ -687,5 +711,29 @@ class FinvoiceXmlParser {
 
     private fun parseDateTime(text: String): LocalDateTime {
         return LocalDateTime.parse(text, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+    }
+
+    private fun parseQuantityList(parent: Element, tagName: String): List<Quantity>? {
+        val elements = getElements(parent, tagName)
+        return if (elements.isEmpty()) null else elements.map {
+            Quantity(
+                amount = BigDecimal(it.textContent.trim().replace(",", ".")),
+                quantityType = it.getAttribute("QuantityType").takeIf { attr -> attr.isNotEmpty() }
+            )
+        }
+    }
+
+    private fun getAmountList(parent: Element, tagName: String): List<BigDecimal>? {
+        val elements = getElements(parent, tagName)
+        return if (elements.isEmpty()) null else elements.map {
+            BigDecimal(it.textContent.trim().replace(",", "."))
+        }
+    }
+
+    private fun getDateList(parent: Element, tagName: String): List<LocalDate>? {
+        val elements = getElements(parent, tagName)
+        return if (elements.isEmpty()) null else elements.map {
+            LocalDate.parse(it.textContent.trim(), dateFormatter)
+        }
     }
 }

@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git restore:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(gradle test:*)",
+      "Bash(cmd.exe /c gradlew.bat test --tests \"com.invoicing.finvoice.*\")",
+      "Bash(timeout 60 cmd.exe:*)",
+      "Bash(grep:*)",
+      "Bash(for file in src/test/kotlin/com/invoicing/finvoice/*.kt)",
+      "Bash(done)",
+      "Bash(wc:*)",
+      "Bash(kotlinc:*)",
+      "Bash(cmd.exe /c gradlew.bat test --tests \"com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(gradlew.bat test:*)",
+      "Bash(cmd.exe /c \"gradlew.bat test --tests com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(cmd.exe /c \"./gradlew.bat test --tests com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(cmd.exe /c \"cd /d C:\\Users\\juuso\\monorepoclaude\\monorepo\\server\\invoicing-kotlin && gradlew.bat test --tests com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(cmd.exe /c \"C:\\Users\\juuso\\monorepoclaude\\monorepo\\server\\invoicing-kotlin\\gradlew.bat test:*)",
+      "Bash(file:*)",
+      "Bash(xxd:*)",
+      "Bash(cmd.exe /c \"dir samples\\*.xml\")",
+      "Bash(cmd.exe /c \"grep -A 2 ArticleName samples\\*.xml\")",
+      "Bash(./gradlew compileKotlin:*)",
+      "Bash(./gradlew build:*)"
+    ]
+  }
+}

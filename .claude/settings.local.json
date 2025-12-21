@@ -20,7 +20,10 @@
       "Bash(file:*)",
       "Bash(xxd:*)",
       "Bash(cmd.exe /c \"dir samples\\*.xml\")",
-      "Bash(cmd.exe /c \"grep -A 2 ArticleName samples\\*.xml\")"
+      "Bash(cmd.exe /c \"grep -A 2 ArticleName samples\\*.xml\")",
+      "Bash(./gradlew compileKotlin:*)",
+      "Bash(./gradlew build:*)",
+      "Bash(cmd.exe /c:*)"
     ]
   }
 }

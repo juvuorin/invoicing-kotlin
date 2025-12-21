@@ -106,8 +106,8 @@ class GenerateSampleFilesTest {
             invoiceRows = listOf(
                 InvoiceRow(
                     articleName = "Consulting services",
-                    articleDescription = listOf("Software architecture consulting", "March 2024"),
-                    deliveredQuantity = BigDecimal("40"),
+                    articleDescription = "Software architecture consulting - March 2024",
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("40"))),
                     unitPriceAmount = BigDecimal("25.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("240.00"),
@@ -219,8 +219,8 @@ class GenerateSampleFilesTest {
                 InvoiceRow(
                     articleName = "Laptop Model X",
                     articleIdentifier = "LAPTOP-X-001",
-                    articleDescription = listOf("15-inch display, 16GB RAM, 512GB SSD"),
-                    deliveredQuantity = BigDecimal("2"),
+                    articleDescription = "15-inch display, 16GB RAM, 512GB SSD",
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("2"))),
                     unitPriceAmount = BigDecimal("500.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("240.00"),
@@ -230,8 +230,8 @@ class GenerateSampleFilesTest {
                 InvoiceRow(
                     articleName = "Wireless Mouse",
                     articleIdentifier = "MOUSE-W-001",
-                    articleDescription = listOf("Ergonomic wireless mouse, rechargeable"),
-                    deliveredQuantity = BigDecimal("5"),
+                    articleDescription = "Ergonomic wireless mouse, rechargeable",
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("5"))),
                     unitPriceAmount = BigDecimal("30.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("36.00"),
@@ -241,8 +241,8 @@ class GenerateSampleFilesTest {
                 InvoiceRow(
                     articleName = "USB-C Cable",
                     articleIdentifier = "CABLE-USBC-001",
-                    articleDescription = listOf("2m USB-C cable, USB 3.1"),
-                    deliveredQuantity = BigDecimal("10"),
+                    articleDescription = "2m USB-C cable, USB 3.1",
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("10"))),
                     unitPriceAmount = BigDecimal("20.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("48.00"),
@@ -338,8 +338,8 @@ class GenerateSampleFilesTest {
             invoiceRows = listOf(
                 InvoiceRow(
                     articleName = "Premium Service Package",
-                    articleDescription = listOf("Annual subscription with 10% loyalty discount"),
-                    deliveredQuantity = BigDecimal("1"),
+                    articleDescription = "Annual subscription with 10% loyalty discount",
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("1"))),
                     unitPriceAmount = BigDecimal("100.00"),
                     rowDiscountPercent = BigDecimal("10.00"),
                     rowDiscountAmount = BigDecimal("10.00"),
@@ -471,8 +471,8 @@ class GenerateSampleFilesTest {
             invoiceRows = listOf(
                 InvoiceRow(
                     articleName = "Express Delivery Service",
-                    articleDescription = listOf("Overnight express delivery", "Delivered on 2024-03-27"),
-                    deliveredQuantity = BigDecimal("1"),
+                    articleDescription = "Overnight express delivery - Delivered on 2024-03-27",
+                    deliveredQuantity = listOf(Quantity(amount = BigDecimal("1"))),
                     unitPriceAmount = BigDecimal("500.00"),
                     rowVatRatePercent = BigDecimal("24.00"),
                     rowVatAmount = BigDecimal("120.00"),

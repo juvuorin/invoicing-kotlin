@@ -30,7 +30,6 @@ class GenerateSampleFilesTest {
         generateDeliveryInvoice()
 
         println("✓ All sample files generated successfully in samples/ directory!")
-        println("✓ Created 4 versions of each: formatted, compact, no-schema, and web-optimized")
     }
 
     private fun generateConsultingInvoice() {
@@ -144,17 +143,9 @@ class GenerateSampleFilesTest {
 
         val xml = generator.generate(invoice, prettyPrint = true)
         val xmlCompact = generator.generate(invoice, prettyPrint = false)
-        val xmlNoSchema = generator.generate(invoice, prettyPrint = false, includeSchemaLocation = false)
-
-        // Write files with proper encoding
-        File("samples/consulting_invoice.xml").writeText(xml, Charsets.UTF_8)
-        File("samples/consulting_invoice_compact.xml").writeText(xmlCompact, Charsets.UTF_8)
-        File("samples/consulting_invoice_noschema.xml").writeText(xmlNoSchema, Charsets.UTF_8)
-
-        // Also create a version with Unix line endings (LF only) for web validators
-        File("samples/consulting_invoice_web.xml").writeText(xmlCompact.replace("\r\n", "\n").replace("\r", "\n"), Charsets.UTF_8)
-
-        println("✓ Generated samples/consulting_invoice.xml, consulting_invoice_compact.xml, consulting_invoice_noschema.xml, and consulting_invoice_web.xml")
+        File("samples/consulting_invoice.xml").writeText(xml)
+        File("samples/consulting_invoice_compact.xml").writeText(xmlCompact)
+        println("✓ Generated samples/consulting_invoice.xml and consulting_invoice_compact.xml")
     }
 
     private fun generateProductInvoice() {
@@ -289,12 +280,9 @@ class GenerateSampleFilesTest {
 
         val xml = generator.generate(invoice, prettyPrint = true)
         val xmlCompact = generator.generate(invoice, prettyPrint = false)
-        val xmlNoSchema = generator.generate(invoice, prettyPrint = false, includeSchemaLocation = false)
-        File("samples/product_invoice.xml").writeText(xml, Charsets.UTF_8)
-        File("samples/product_invoice_compact.xml").writeText(xmlCompact, Charsets.UTF_8)
-        File("samples/product_invoice_noschema.xml").writeText(xmlNoSchema, Charsets.UTF_8)
-        File("samples/product_invoice_web.xml").writeText(xmlCompact.replace("\r\n", "\n").replace("\r", "\n"), Charsets.UTF_8)
-        println("✓ Generated samples/product_invoice.xml, product_invoice_compact.xml, product_invoice_noschema.xml, and product_invoice_web.xml")
+        File("samples/product_invoice.xml").writeText(xml)
+        File("samples/product_invoice_compact.xml").writeText(xmlCompact)
+        println("✓ Generated samples/product_invoice.xml and product_invoice_compact.xml")
     }
 
     private fun generateDiscountInvoice() {
@@ -385,7 +373,7 @@ class GenerateSampleFilesTest {
                     )
                 ),
                 epiPaymentInstructionDetails = EpiPaymentInstructionDetails(
-                    epiRemittanceInfoIdentifier = "DS100",
+                    epiRemittanceInfoIdentifier = "2024000100",
                     epiInstructedAmount = BigDecimal("111.60"),
                     epiCharge = "SHA",
                     epiDateOptionDate = LocalDate.of(2024, 4, 8)
@@ -395,12 +383,9 @@ class GenerateSampleFilesTest {
 
         val xml = generator.generate(invoice, prettyPrint = true)
         val xmlCompact = generator.generate(invoice, prettyPrint = false)
-        val xmlNoSchema = generator.generate(invoice, prettyPrint = false, includeSchemaLocation = false)
-        File("samples/discount_invoice.xml").writeText(xml, Charsets.UTF_8)
-        File("samples/discount_invoice_compact.xml").writeText(xmlCompact, Charsets.UTF_8)
-        File("samples/discount_invoice_noschema.xml").writeText(xmlNoSchema, Charsets.UTF_8)
-        File("samples/discount_invoice_web.xml").writeText(xmlCompact.replace("\r\n", "\n").replace("\r", "\n"), Charsets.UTF_8)
-        println("✓ Generated samples/discount_invoice.xml, discount_invoice_compact.xml, discount_invoice_noschema.xml, and discount_invoice_web.xml")
+        File("samples/discount_invoice.xml").writeText(xml)
+        File("samples/discount_invoice_compact.xml").writeText(xmlCompact)
+        println("✓ Generated samples/discount_invoice.xml and discount_invoice_compact.xml")
     }
 
     private fun generateDeliveryInvoice() {
@@ -530,11 +515,8 @@ class GenerateSampleFilesTest {
 
         val xml = generator.generate(invoice, prettyPrint = true)
         val xmlCompact = generator.generate(invoice, prettyPrint = false)
-        val xmlNoSchema = generator.generate(invoice, prettyPrint = false, includeSchemaLocation = false)
-        File("samples/delivery_invoice.xml").writeText(xml, Charsets.UTF_8)
-        File("samples/delivery_invoice_compact.xml").writeText(xmlCompact, Charsets.UTF_8)
-        File("samples/delivery_invoice_noschema.xml").writeText(xmlNoSchema, Charsets.UTF_8)
-        File("samples/delivery_invoice_web.xml").writeText(xmlCompact.replace("\r\n", "\n").replace("\r", "\n"), Charsets.UTF_8)
-        println("✓ Generated samples/delivery_invoice.xml, delivery_invoice_compact.xml, delivery_invoice_noschema.xml, and delivery_invoice_web.xml")
+        File("samples/delivery_invoice.xml").writeText(xml)
+        File("samples/delivery_invoice_compact.xml").writeText(xmlCompact)
+        println("✓ Generated samples/delivery_invoice.xml and delivery_invoice_compact.xml")
     }
 }

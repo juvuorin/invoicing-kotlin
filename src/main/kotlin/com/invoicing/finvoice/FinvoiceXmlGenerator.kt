@@ -1421,6 +1421,10 @@ class FinvoiceXmlGenerator {
         row.rowTransactionReasonText?.let {
             addElement(doc, element, "RowTransactionReasonText", it)
         }
+        // RowTransactionDetails would go here if implemented
+        row.rowFreeText?.forEach {
+            addElement(doc, element, "RowFreeText", it)
+        }
         row.rowPositionIdentifier?.let {
             addElement(doc, element, "RowPositionIdentifier", it)
         }
@@ -1448,9 +1452,6 @@ class FinvoiceXmlGenerator {
         }
         row.rowAccountingObjectCode?.let {
             addElement(doc, element, "RowAccountingObjectCode", it)
-        }
-        row.rowFreeText?.forEach {
-            addElement(doc, element, "RowFreeText", it)
         }
         row.rowVatFreeText?.let {
             addElement(doc, element, "RowVatFreeText", it)

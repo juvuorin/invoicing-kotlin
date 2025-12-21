@@ -18,7 +18,9 @@
       "Bash(cmd.exe /c \"cd /d C:\\Users\\juuso\\monorepoclaude\\monorepo\\server\\invoicing-kotlin && gradlew.bat test --tests com.invoicing.finvoice.GenerateSampleFilesTest\")",
       "Bash(cmd.exe /c \"C:\\Users\\juuso\\monorepoclaude\\monorepo\\server\\invoicing-kotlin\\gradlew.bat test:*)",
       "Bash(file:*)",
-      "Bash(xxd:*)"
+      "Bash(xxd:*)",
+      "Bash(cmd.exe /c \"dir samples\\*.xml\")",
+      "Bash(cmd.exe /c \"grep -A 2 ArticleName samples\\*.xml\")"
     ]
   }
 }

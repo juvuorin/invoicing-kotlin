@@ -142,10 +142,8 @@ class GenerateSampleFilesTest {
         )
 
         val xml = generator.generate(invoice, prettyPrint = true)
-        val xmlCompact = generator.generate(invoice, prettyPrint = false)
         File("samples/consulting_invoice.xml").writeText(xml)
-        File("samples/consulting_invoice_compact.xml").writeText(xmlCompact)
-        println("✓ Generated samples/consulting_invoice.xml and consulting_invoice_compact.xml")
+        println("✓ Generated samples/consulting_invoice.xml")
     }
 
     private fun generateProductInvoice() {
@@ -270,7 +268,7 @@ class GenerateSampleFilesTest {
                     )
                 ),
                 epiPaymentInstructionDetails = EpiPaymentInstructionDetails(
-                    epiRemittanceInfoIdentifier = "TP202442",
+                    epiRemittanceInfoIdentifier = "2024000242",
                     epiInstructedAmount = BigDecimal("1674.00"),
                     epiCharge = "SHA",
                     epiDateOptionDate = LocalDate.of(2024, 4, 3)
@@ -279,10 +277,8 @@ class GenerateSampleFilesTest {
         )
 
         val xml = generator.generate(invoice, prettyPrint = true)
-        val xmlCompact = generator.generate(invoice, prettyPrint = false)
         File("samples/product_invoice.xml").writeText(xml)
-        File("samples/product_invoice_compact.xml").writeText(xmlCompact)
-        println("✓ Generated samples/product_invoice.xml and product_invoice_compact.xml")
+        println("✓ Generated samples/product_invoice.xml")
     }
 
     private fun generateDiscountInvoice() {
@@ -382,10 +378,8 @@ class GenerateSampleFilesTest {
         )
 
         val xml = generator.generate(invoice, prettyPrint = true)
-        val xmlCompact = generator.generate(invoice, prettyPrint = false)
         File("samples/discount_invoice.xml").writeText(xml)
-        File("samples/discount_invoice_compact.xml").writeText(xmlCompact)
-        println("✓ Generated samples/discount_invoice.xml and discount_invoice_compact.xml")
+        println("✓ Generated samples/discount_invoice.xml")
     }
 
     private fun generateDeliveryInvoice() {
@@ -505,7 +499,7 @@ class GenerateSampleFilesTest {
                     )
                 ),
                 epiPaymentInstructionDetails = EpiPaymentInstructionDetails(
-                    epiRemittanceInfoIdentifier = "DEL555",
+                    epiRemittanceInfoIdentifier = "2024000555",
                     epiInstructedAmount = BigDecimal("620.00"),
                     epiCharge = "SHA",
                     epiDateOptionDate = LocalDate.of(2024, 4, 18)
@@ -514,9 +508,7 @@ class GenerateSampleFilesTest {
         )
 
         val xml = generator.generate(invoice, prettyPrint = true)
-        val xmlCompact = generator.generate(invoice, prettyPrint = false)
         File("samples/delivery_invoice.xml").writeText(xml)
-        File("samples/delivery_invoice_compact.xml").writeText(xmlCompact)
-        println("✓ Generated samples/delivery_invoice.xml and delivery_invoice_compact.xml")
+        println("✓ Generated samples/delivery_invoice.xml")
     }
 }

@@ -109,7 +109,7 @@
       </EpiBeneficiaryPartyDetails>
     </EpiPartyDetails>
     <EpiPaymentInstructionDetails>
-      <EpiRemittanceInfoIdentifier>TP202442</EpiRemittanceInfoIdentifier>
+      <EpiRemittanceInfoIdentifier>2024000242</EpiRemittanceInfoIdentifier>
       <EpiInstructedAmount AmountCurrencyIdentifier="EUR">1674,00</EpiInstructedAmount>
       <EpiCharge ChargeOption="SHA"/>
       <EpiDateOptionDate Format="CCYYMMDD">20240403</EpiDateOptionDate>

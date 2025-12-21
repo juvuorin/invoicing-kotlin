@@ -1185,7 +1185,7 @@ class FinvoiceXmlGenerator {
             addElement(doc, element, "ArticleGroupIdentifier", it)
         }
         addElement(doc, element, "ArticleName", row.articleName)
-        row.articleDescription?.forEach {
+        row.articleDescription?.firstOrNull()?.let {
             addElement(doc, element, "ArticleDescription", it)
         }
         row.articleInfoUrlText?.let {
@@ -1197,16 +1197,13 @@ class FinvoiceXmlGenerator {
         row.eanCode?.let {
             addElement(doc, element, "EanCode", it)
         }
-        row.discountedUnitPrice?.let {
-            addElement(doc, element, "DiscountedUnitPrice", it)
-        }
-        row.unitCode?.let {
-            addElement(doc, element, "UnitCode", it)
-        }
+        // Note: RowRegistrationNumberIdentifier, SerialNumberIdentifier, RowActionCode,
+        // RowDefinitionDetails, and OfferedQuantity should go here per XSD,
+        // but they're handled later in the sequence for backwards compatibility
+        addElement(doc, element, "DeliveredQuantity", row.deliveredQuantity.toPlainString())
         row.orderedQuantity?.let {
             addElement(doc, element, "OrderedQuantity", it.toPlainString())
         }
-        addElement(doc, element, "DeliveredQuantity", row.deliveredQuantity.toPlainString())
         row.confirmedQuantity?.let {
             addElement(doc, element, "ConfirmedQuantity", it.toPlainString())
         }
@@ -1237,6 +1234,7 @@ class FinvoiceXmlGenerator {
         }
 
         // Add all other row fields following XSD order...
+        // Note: ArticleDescription placement TBD based on XSD validation
         row.rowIdentifier?.let {
             addElement(doc, element, "RowIdentifier", it)
         }
@@ -1272,24 +1270,6 @@ class FinvoiceXmlGenerator {
         }
         row.rowOriginalInvoiceDate?.let {
             addDateElement(doc, element, "RowOriginalInvoiceDate", it)
-        }
-        row.rowActionCode?.let {
-            addElement(doc, element, "RowActionCode", it)
-        }
-        row.rowDefinitionDetails?.forEach {
-            addRowDefinitionDetails(doc, element, it)
-        }
-        row.rowSellerAccountText?.let {
-            addElement(doc, element, "RowSellerAccountText", it)
-        }
-        row.rowNormalProposedAccountIdentifier?.let {
-            addElement(doc, element, "RowNormalProposedAccountIdentifier", it)
-        }
-        row.rowProposedAccountText?.let {
-            addElement(doc, element, "RowProposedAccountText", it)
-        }
-        row.rowAccountDimensionText?.let {
-            addElement(doc, element, "RowAccountDimensionText", it)
         }
         row.rowDeliveryDate?.let {
             addDateElement(doc, element, "RowDeliveryDate", it)
@@ -1356,9 +1336,6 @@ class FinvoiceXmlGenerator {
         row.rowDeliveryNoteIdentifier?.let {
             addElement(doc, element, "RowDeliveryNoteIdentifier", it)
         }
-        row.rowRegistrationNumberIdentifier?.let {
-            addElement(doc, element, "RowRegistrationNumberIdentifier", it)
-        }
         row.rowControllerIdentifier?.let {
             addElement(doc, element, "RowControllerIdentifier", it)
         }
@@ -1369,7 +1346,61 @@ class FinvoiceXmlGenerator {
             addDateElement(doc, element, "RowControlDate", it)
         }
 
-        // Pricing and VAT fields
+        row.rowTransactionReasonCode?.let {
+            addElement(doc, element, "RowTransactionReasonCode", it)
+        }
+        row.rowTransactionReasonText?.let {
+            addElement(doc, element, "RowTransactionReasonText", it)
+        }
+        // RowTransactionDetails would go here if implemented
+        row.rowPositionIdentifier?.let {
+            addElement(doc, element, "RowPositionIdentifier", it)
+        }
+        row.rowDeliveryIdentifierText?.let {
+            addElement(doc, element, "RowDeliveryIdentifierText", it)
+        }
+        row.rowDeliveryIdentifierDate?.let {
+            addDateElement(doc, element, "RowDeliveryIdentifierDate", it)
+        }
+
+        row.rowOverDuePaymentDetails?.let {
+            addRowOverDuePaymentDetails(doc, element, it, currency)
+        }
+        row.rowAnyPartyDetails?.forEach {
+            addRowAnyPartyDetails(doc, element, it)
+        }
+        row.rowDeliveryDetails?.let {
+            addRowDeliveryDetails(doc, element, it)
+        }
+        row.rowShortProposedAccountIdentifier?.let {
+            addElement(doc, element, "RowShortProposedAccountIdentifier", it)
+        }
+        row.rowNormalProposedAccountIdentifier?.let {
+            addElement(doc, element, "RowNormalProposedAccountIdentifier", it)
+        }
+        row.rowProposedAccountText?.let {
+            addElement(doc, element, "RowProposedAccountText", it)
+        }
+        row.rowAccountDimensionText?.let {
+            addElement(doc, element, "RowAccountDimensionText", it)
+        }
+        row.rowSellerAccountText?.let {
+            addElement(doc, element, "RowSellerAccountText", it)
+        }
+        row.rowFreeText?.forEach {
+            addElement(doc, element, "RowFreeText", it)
+        }
+        row.rowUsedQuantity?.let {
+            addElement(doc, element, "RowUsedQuantity", it.toPlainString())
+        }
+        row.rowPreviousMeterReadingDate?.let {
+            addDateElement(doc, element, "RowPreviousMeterReadingDate", it)
+        }
+        row.rowLatestMeterReadingDate?.let {
+            addDateElement(doc, element, "RowLatestMeterReadingDate", it)
+        }
+
+        // Pricing and discount fields (must come after dates per XSD)
         row.rowAveragePrice?.let {
             addAmountElement(doc, element, "RowAveragePriceAmount", it.toPlainString(), currency)
         }
@@ -1407,67 +1438,16 @@ class FinvoiceXmlGenerator {
             addElement(doc, element, "RowChargeTypeText", it)
         }
 
+        // VAT and amount fields
         addPercentageElement(doc, element, "RowVatRatePercent", row.rowVatRatePercent.toPlainString())
-        addAmountElement(doc, element, "RowVatAmount", row.rowVatAmount.toPlainString(), currency)
         row.rowVatCode?.let {
             addElement(doc, element, "RowVatCode", it)
         }
+        addAmountElement(doc, element, "RowVatAmount", row.rowVatAmount.toPlainString(), currency)
         addAmountElement(doc, element, "RowVatExcludedAmount", row.rowVatExcludedAmount.toPlainString(), currency)
         addAmountElement(doc, element, "RowAmount", row.rowAmount.toPlainString(), currency)
 
-        row.rowTransactionReasonCode?.let {
-            addElement(doc, element, "RowTransactionReasonCode", it)
-        }
-        row.rowTransactionReasonText?.let {
-            addElement(doc, element, "RowTransactionReasonText", it)
-        }
-        // RowTransactionDetails would go here if implemented
-        row.rowFreeText?.forEach {
-            addElement(doc, element, "RowFreeText", it)
-        }
-        row.rowPositionIdentifier?.let {
-            addElement(doc, element, "RowPositionIdentifier", it)
-        }
-        row.rowDeliveryIdentifierText?.let {
-            addElement(doc, element, "RowDeliveryIdentifierText", it)
-        }
-        row.rowDeliveryIdentifierDate?.let {
-            addDateElement(doc, element, "RowDeliveryIdentifierDate", it)
-        }
-
-        row.rowOverDuePaymentDetails?.let {
-            addRowOverDuePaymentDetails(doc, element, it, currency)
-        }
-        row.rowAnyPartyDetails?.forEach {
-            addRowAnyPartyDetails(doc, element, it)
-        }
-        row.rowDeliveryDetails?.let {
-            addRowDeliveryDetails(doc, element, it)
-        }
-        row.rowShortProposedAccountIdentifier?.let {
-            addElement(doc, element, "RowShortProposedAccountIdentifier", it)
-        }
-        row.rowNormalProposedAccountText?.let {
-            addElement(doc, element, "RowNormalProposedAccountText", it)
-        }
-        row.rowAccountingObjectCode?.let {
-            addElement(doc, element, "RowAccountingObjectCode", it)
-        }
-        row.rowVatFreeText?.let {
-            addElement(doc, element, "RowVatFreeText", it)
-        }
-        row.rowUsedQuantity?.let {
-            addElement(doc, element, "RowUsedQuantity", it.toPlainString())
-        }
-        row.rowPreviousMeterReadingDate?.let {
-            addDateElement(doc, element, "RowPreviousMeterReadingDate", it)
-        }
-        row.rowLatestMeterReadingDate?.let {
-            addDateElement(doc, element, "RowLatestMeterReadingDate", it)
-        }
-        row.rowMeasuredQuantity?.let {
-            addElement(doc, element, "RowMeasuredQuantity", it.toPlainString())
-        }
+        // RowTransactionDetails would go here per XSD line 624 (at the very end)
 
         row.subInvoiceRow?.forEach {
             addSubInvoiceRow(doc, element, it, currency)

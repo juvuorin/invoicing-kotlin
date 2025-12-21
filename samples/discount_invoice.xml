@@ -52,13 +52,13 @@
     <DeliveredQuantity>1</DeliveredQuantity>
     <UnitPriceAmount AmountCurrencyIdentifier="EUR">100,00</UnitPriceAmount>
     <UnitPriceNetAmount AmountCurrencyIdentifier="EUR">90,00</UnitPriceNetAmount>
+    <RowFreeText>Thank you for being a loyal customer!</RowFreeText>
     <RowDiscountPercent>10,00</RowDiscountPercent>
     <RowDiscountAmount AmountCurrencyIdentifier="EUR">10,00</RowDiscountAmount>
     <RowVatRatePercent>24,00</RowVatRatePercent>
     <RowVatAmount AmountCurrencyIdentifier="EUR">21,60</RowVatAmount>
     <RowVatExcludedAmount AmountCurrencyIdentifier="EUR">90,00</RowVatExcludedAmount>
     <RowAmount AmountCurrencyIdentifier="EUR">111,60</RowAmount>
-    <RowFreeText>Thank you for being a loyal customer!</RowFreeText>
   </InvoiceRow>
   <EpiDetails>
     <EpiIdentificationDetails>
@@ -75,7 +75,7 @@
       </EpiBeneficiaryPartyDetails>
     </EpiPartyDetails>
     <EpiPaymentInstructionDetails>
-      <EpiRemittanceInfoIdentifier>DS100</EpiRemittanceInfoIdentifier>
+      <EpiRemittanceInfoIdentifier>2024000100</EpiRemittanceInfoIdentifier>
       <EpiInstructedAmount AmountCurrencyIdentifier="EUR">111,60</EpiInstructedAmount>
       <EpiCharge ChargeOption="SHA"/>
       <EpiDateOptionDate Format="CCYYMMDD">20240408</EpiDateOptionDate>

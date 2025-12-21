@@ -491,7 +491,7 @@ data class InvoiceRow(
     val invoicedObjectID: InvoicedObjectID? = null,
     val articleIdentifier: String? = null,
     val articleGroupIdentifier: List<String>? = null,
-    val articleName: String,
+    val articleName: String? = null,  // XSD: minOccurs=0 (all InvoiceRow fields are optional)
     val articleDescription: String? = null,  // XSD: maxOccurs=1 (default)
     val articleInfoUrlText: String? = null,
     val buyerArticleIdentifier: String? = null,
@@ -513,7 +513,7 @@ data class InvoiceRow(
     val materialAmount: BigDecimal? = null,
     val operationAmount: BigDecimal? = null,
     val transportAmount: BigDecimal? = null,
-    val unitPriceAmount: BigDecimal,
+    val unitPriceAmount: BigDecimal? = null,  // XSD: minOccurs=0
     val unitPriceDiscountAmount: BigDecimal? = null,
     val unitPriceNetAmount: BigDecimal? = null,
     val unitPriceVatIncludedAmount: BigDecimal? = null,
@@ -581,11 +581,11 @@ data class InvoiceRow(
     val rowChargeBaseAmount: BigDecimal? = null,
     val rowChargeTypeCode: String? = null,
     val rowChargeTypeText: String? = null,
-    val rowVatRatePercent: BigDecimal,
-    val rowVatAmount: BigDecimal,
+    val rowVatRatePercent: BigDecimal? = null,  // XSD: minOccurs=0
+    val rowVatAmount: BigDecimal? = null,  // XSD: minOccurs=0
     val rowVatCode: String? = null,
-    val rowVatExcludedAmount: BigDecimal,
-    val rowAmount: BigDecimal,
+    val rowVatExcludedAmount: BigDecimal? = null,  // XSD: minOccurs=0
+    val rowAmount: BigDecimal? = null,  // XSD: minOccurs=0
     val rowTransactionReasonCode: String? = null,
     val rowTransactionReasonText: String? = null,
     val rowPositionIdentifier: String? = null,

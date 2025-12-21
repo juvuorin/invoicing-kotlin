@@ -104,7 +104,9 @@ private fun printFinvoice(finvoice: Finvoice) {
         val continuation = if (isLast) "      " else "   │  "
 
         println("$prefix Row ${index + 1}")
-        println("$continuation ├─ Article Name: ${row.articleName}")
+        row.articleName?.let {
+            println("$continuation ├─ Article Name: $it")
+        }
         row.articleIdentifier?.let {
             println("$continuation ├─ Article ID: $it")
         }
@@ -117,14 +119,24 @@ private fun printFinvoice(finvoice: Finvoice) {
             }
             println("$continuation ├─ Delivered Quantity: $qtyStr")
         }
-        println("$continuation ├─ Unit Price: ${row.unitPriceAmount}")
+        row.unitPriceAmount?.let {
+            println("$continuation ├─ Unit Price: $it")
+        }
         row.rowDiscountPercent?.let {
             println("$continuation ├─ Discount: ${it}%")
         }
-        println("$continuation ├─ VAT Rate: ${row.rowVatRatePercent}%")
-        println("$continuation ├─ VAT Amount: ${row.rowVatAmount}")
-        println("$continuation ├─ VAT Excluded Amount: ${row.rowVatExcludedAmount}")
-        println("$continuation └─ Row Amount: ${row.rowAmount}")
+        row.rowVatRatePercent?.let {
+            println("$continuation ├─ VAT Rate: ${it}%")
+        }
+        row.rowVatAmount?.let {
+            println("$continuation ├─ VAT Amount: $it")
+        }
+        row.rowVatExcludedAmount?.let {
+            println("$continuation ├─ VAT Excluded Amount: $it")
+        }
+        row.rowAmount?.let {
+            println("$continuation └─ Row Amount: $it")
+        }
         if (!isLast) {
             println("   │")
         }

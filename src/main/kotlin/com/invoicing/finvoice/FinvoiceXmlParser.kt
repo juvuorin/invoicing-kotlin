@@ -564,14 +564,14 @@ class FinvoiceXmlParser {
         return InvoiceRow(
             articleIdentifier = getOptionalText(element, "ArticleIdentifier"),
             articleGroupIdentifier = getTextList(element, "ArticleGroupIdentifier"),
-            articleName = getRequiredText(element, "ArticleName"),
+            articleName = getOptionalText(element, "ArticleName"),  // XSD: minOccurs=0
             articleDescription = getOptionalText(element, "ArticleDescription"),
             deliveredQuantity = parseQuantityList(element, "DeliveredQuantity"),
-            unitPriceAmount = getRequiredAmount(element, "UnitPriceAmount"),
-            rowVatRatePercent = getRequiredBigDecimal(element, "RowVatRatePercent"),
-            rowVatAmount = getRequiredAmount(element, "RowVatAmount"),
-            rowVatExcludedAmount = getRequiredAmount(element, "RowVatExcludedAmount"),
-            rowAmount = getRequiredAmount(element, "RowAmount"),
+            unitPriceAmount = getOptionalAmount(element, "UnitPriceAmount"),  // XSD: minOccurs=0
+            rowVatRatePercent = getOptionalBigDecimal(element, "RowVatRatePercent"),  // XSD: minOccurs=0
+            rowVatAmount = getOptionalAmount(element, "RowVatAmount"),  // XSD: minOccurs=0
+            rowVatExcludedAmount = getOptionalAmount(element, "RowVatExcludedAmount"),  // XSD: minOccurs=0
+            rowAmount = getOptionalAmount(element, "RowAmount"),  // XSD: minOccurs=0
             // Add other fields as needed...
             rowFreeText = getTextList(element, "RowFreeText")
         )

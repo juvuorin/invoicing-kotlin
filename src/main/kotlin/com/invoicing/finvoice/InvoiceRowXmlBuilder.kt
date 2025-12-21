@@ -62,7 +62,9 @@ class InvoiceRowXmlBuilder(
         row.articleGroupIdentifier?.forEach {
             addElement("ArticleGroupIdentifier", it)
         }
-        addElement("ArticleName", row.articleName)
+        row.articleName?.let {
+            addElement("ArticleName", it)
+        }
         row.articleDescription?.let {
             addElement("ArticleDescription", it)
         }
@@ -148,7 +150,9 @@ class InvoiceRowXmlBuilder(
      */
     inner class PricingStage {
         fun addPricing(): ReferenceStage {
-            addAmountElement("UnitPriceAmount", row.unitPriceAmount.toPlainString())
+            row.unitPriceAmount?.let {
+                addAmountElement("UnitPriceAmount", it.toPlainString())
+            }
             row.unitPriceDiscountAmount?.let {
                 addAmountElement("UnitPriceDiscountAmount", it.toPlainString())
             }
@@ -419,14 +423,22 @@ class InvoiceRowXmlBuilder(
                 addElement("RowChargeTypeText", it)
             }
 
-            // VAT and amounts (required fields)
-            addPercentageElement("RowVatRatePercent", row.rowVatRatePercent.toPlainString())
+            // VAT and amounts (all optional per XSD)
+            row.rowVatRatePercent?.let {
+                addPercentageElement("RowVatRatePercent", it.toPlainString())
+            }
             row.rowVatCode?.let {
                 addElement("RowVatCode", it)
             }
-            addAmountElement("RowVatAmount", row.rowVatAmount.toPlainString())
-            addAmountElement("RowVatExcludedAmount", row.rowVatExcludedAmount.toPlainString())
-            addAmountElement("RowAmount", row.rowAmount.toPlainString())
+            row.rowVatAmount?.let {
+                addAmountElement("RowVatAmount", it.toPlainString())
+            }
+            row.rowVatExcludedAmount?.let {
+                addAmountElement("RowVatExcludedAmount", it.toPlainString())
+            }
+            row.rowAmount?.let {
+                addAmountElement("RowAmount", it.toPlainString())
+            }
 
             return FinalStage()
         }

@@ -21,16 +21,21 @@ class FinvoiceXmlGenerator {
     private val dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd")
     private val dateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
 
-    fun generate(finvoice: Finvoice, currency: String = "EUR"): String {
+    fun generate(finvoice: Finvoice, currency: String = "EUR", prettyPrint: Boolean = true, includeSchemaLocation: Boolean = true): String {
         val docFactory = DocumentBuilderFactory.newInstance()
         val docBuilder = docFactory.newDocumentBuilder()
         val doc = docBuilder.newDocument()
+        doc.xmlStandalone = true
 
         // Root element with version attribute
         val rootElement = doc.createElement("Finvoice")
         rootElement.setAttribute("Version", finvoice.version)
-        rootElement.setAttribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
-        rootElement.setAttribute("xsi:noNamespaceSchemaLocation", "Finvoice3.0.xsd")
+
+        if (includeSchemaLocation) {
+            rootElement.setAttribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
+            rootElement.setAttribute("xsi:noNamespaceSchemaLocation", "Finvoice3.0.xsd")
+        }
+
         doc.appendChild(rootElement)
 
         // Add all elements in XSD order
@@ -202,7 +207,7 @@ class FinvoiceXmlGenerator {
             addAttachmentMessageDetails(doc, rootElement, it)
         }
 
-        return documentToString(doc)
+        return documentToString(doc, prettyPrint)
     }
 
     private fun addMessageTransmissionDetails(doc: Document, parent: Element, details: MessageTransmissionDetails) {
@@ -1840,11 +1845,17 @@ class FinvoiceXmlGenerator {
         parent.appendChild(element)
     }
 
-    private fun documentToString(doc: Document): String {
+    private fun documentToString(doc: Document, prettyPrint: Boolean = true): String {
         val transformerFactory = TransformerFactory.newInstance()
         val transformer = transformerFactory.newTransformer()
-        transformer.setOutputProperty(OutputKeys.INDENT, "yes")
-        transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2")
+
+        if (prettyPrint) {
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes")
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2")
+        } else {
+            transformer.setOutputProperty(OutputKeys.INDENT, "no")
+        }
+
         transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8")
 
         val stringWriter = StringWriter()

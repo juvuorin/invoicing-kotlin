@@ -11,7 +11,14 @@
       "Bash(done)",
       "Bash(wc:*)",
       "Bash(kotlinc:*)",
-      "Bash(cmd.exe /c gradlew.bat test --tests \"com.invoicing.finvoice.GenerateSampleFilesTest\")"
+      "Bash(cmd.exe /c gradlew.bat test --tests \"com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(gradlew.bat test:*)",
+      "Bash(cmd.exe /c \"gradlew.bat test --tests com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(cmd.exe /c \"./gradlew.bat test --tests com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(cmd.exe /c \"cd /d C:\\Users\\juuso\\monorepoclaude\\monorepo\\server\\invoicing-kotlin && gradlew.bat test --tests com.invoicing.finvoice.GenerateSampleFilesTest\")",
+      "Bash(cmd.exe /c \"C:\\Users\\juuso\\monorepoclaude\\monorepo\\server\\invoicing-kotlin\\gradlew.bat test:*)",
+      "Bash(file:*)",
+      "Bash(xxd:*)"
     ]
   }
 }

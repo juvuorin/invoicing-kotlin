@@ -10,7 +10,8 @@
       "Bash(for file in src/test/kotlin/com/invoicing/finvoice/*.kt)",
       "Bash(done)",
       "Bash(wc:*)",
-      "Bash(kotlinc:*)"
+      "Bash(kotlinc:*)",
+      "Bash(cmd.exe /c gradlew.bat test --tests \"com.invoicing.finvoice.GenerateSampleFilesTest\")"
     ]
   }
 }

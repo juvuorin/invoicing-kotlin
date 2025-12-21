@@ -1,16 +1,18 @@
 package com.invoicing.finvoice
 
+import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.w3c.dom.Node
-import org.w3c.dom.NodeList
 import java.io.StringReader
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.xml.parsers.DocumentBuilderFactory
+import org.xml.sax.InputSource
 
 /**
- * Parses Finvoice 3.0 XML into data models
+ * Parses Finvoice 3.0 XML according to the XSD specification
  */
 class FinvoiceXmlParser {
 
@@ -19,52 +21,93 @@ class FinvoiceXmlParser {
     fun parse(xml: String): Finvoice {
         val docFactory = DocumentBuilderFactory.newInstance()
         val docBuilder = docFactory.newDocumentBuilder()
-        val doc = docBuilder.parse(org.xml.sax.InputSource(StringReader(xml)))
+        val doc = docBuilder.parse(InputSource(StringReader(xml)))
         doc.documentElement.normalize()
 
-        val root = doc.documentElement
+        val rootElement = doc.documentElement
+        val version = rootElement.getAttribute("Version") ?: "3.0"
 
         return Finvoice(
-            version = root.getAttribute("Version") ?: "3.0",
-            messageTransmissionDetails = parseMessageTransmissionDetails(root.getFirstElement("MessageTransmissionDetails")),
-            sellerPartyDetails = parseSellerPartyDetails(root.getFirstElement("SellerPartyDetails")),
-            sellerCommunicationDetails = root.getFirstElementOrNull("SellerCommunicationDetails")?.let { parseSellerCommunicationDetails(it) },
-            sellerInformationDetails = root.getFirstElementOrNull("SellerInformationDetails")?.let { parseSellerInformationDetails(it) },
-            sellerOrganisationUnitNumber = root.getFirstElementTextOrNull("SellerOrganisationUnitNumber"),
-            sellerSiteCode = root.getFirstElementTextOrNull("SellerSiteCode"),
-            invoiceDetails = parseInvoiceDetails(root.getFirstElement("InvoiceDetails")),
-            buyerPartyDetails = parseBuyerPartyDetails(root.getFirstElement("BuyerPartyDetails")),
-            buyerCommunicationDetails = root.getFirstElementOrNull("BuyerCommunicationDetails")?.let { parseBuyerCommunicationDetails(it) },
-            buyerInformationDetails = root.getFirstElementOrNull("BuyerInformationDetails")?.let { parseBuyerInformationDetails(it) },
-            buyerOrganisationUnitNumber = root.getFirstElementTextOrNull("BuyerOrganisationUnitNumber"),
-            deliveryDetails = root.getFirstElementOrNull("DeliveryDetails")?.let { parseDeliveryDetails(it) },
-            deliveryPartyDetails = root.getFirstElementOrNull("DeliveryPartyDetails")?.let { parseDeliveryPartyDetails(it) },
-            invoiceRecipientDetails = root.getFirstElementOrNull("InvoiceRecipientDetails")?.let { parseInvoiceRecipientDetails(it) },
-            invoiceRecipientCommunicationDetails = root.getFirstElementOrNull("InvoiceRecipientCommunicationDetails")?.let { parseInvoiceRecipientCommunicationDetails(it) },
-            invoiceRows = root.getElements("InvoiceRow").map { parseInvoiceRow(it) },
-            epiDetails = parseEpiDetails(root.getFirstElement("EpiDetails")),
-            vatSpecificationDetails = root.getElements("VatSpecificationDetails").map { parseVatSpecificationDetails(it) }.takeIf { it.isNotEmpty() },
-            paymentTermsDetails = root.getFirstElementOrNull("PaymentTermsDetails")?.let { parsePaymentTermsDetails(it) },
-            attachmentMessageDetails = root.getElements("AttachmentMessageDetails").map { parseAttachmentMessageDetails(it) }.takeIf { it.isNotEmpty() }
+            version = version,
+            messageTransmissionDetails = parseOptional(rootElement, "MessageTransmissionDetails") { parseMessageTransmissionDetails(it) },
+            sellerPartyDetails = parseRequired(rootElement, "SellerPartyDetails") { parseSellerPartyDetails(it) },
+            sellerOrganisationUnitNumber = getOptionalText(rootElement, "SellerOrganisationUnitNumber"),
+            sellerSiteCode = getOptionalText(rootElement, "SellerSiteCode"),
+            sellerContactPersonName = getOptionalText(rootElement, "SellerContactPersonName"),
+            sellerContactPersonFunction = getTextList(rootElement, "SellerContactPersonFunction"),
+            sellerContactPersonDepartment = getTextList(rootElement, "SellerContactPersonDepartment"),
+            sellerCommunicationDetails = parseOptional(rootElement, "SellerCommunicationDetails") { parseSellerCommunicationDetails(it) },
+            sellerInformationDetails = parseOptional(rootElement, "SellerInformationDetails") { parseSellerInformationDetails(it) },
+            invoiceSenderPartyDetails = parseOptional(rootElement, "InvoiceSenderPartyDetails") { parseInvoiceSenderPartyDetails(it) },
+            invoiceRecipientPartyDetails = parseOptional(rootElement, "InvoiceRecipientPartyDetails") { parseInvoiceRecipientPartyDetails(it) },
+            invoiceRecipientOrganisationUnitNumber = getOptionalText(rootElement, "InvoiceRecipientOrganisationUnitNumber"),
+            invoiceRecipientSiteCode = getOptionalText(rootElement, "InvoiceRecipientSiteCode"),
+            invoiceRecipientContactPersonName = getOptionalText(rootElement, "InvoiceRecipientContactPersonName"),
+            invoiceRecipientContactPersonFunction = getTextList(rootElement, "InvoiceRecipientContactPersonFunction"),
+            invoiceRecipientContactPersonDepartment = getTextList(rootElement, "InvoiceRecipientContactPersonDepartment"),
+            invoiceRecipientLanguageCode = getOptionalText(rootElement, "InvoiceRecipientLanguageCode"),
+            invoiceRecipientCommunicationDetails = parseOptional(rootElement, "InvoiceRecipientCommunicationDetails") { parseInvoiceRecipientCommunicationDetails(it) },
+            buyerPartyDetails = parseRequired(rootElement, "BuyerPartyDetails") { parseBuyerPartyDetails(it) },
+            buyerOrganisationUnitNumber = getOptionalText(rootElement, "BuyerOrganisationUnitNumber"),
+            buyerSiteCode = getOptionalText(rootElement, "BuyerSiteCode"),
+            buyerContactPersonName = getOptionalText(rootElement, "BuyerContactPersonName"),
+            buyerContactPersonFunction = getTextList(rootElement, "BuyerContactPersonFunction"),
+            buyerContactPersonDepartment = getTextList(rootElement, "BuyerContactPersonDepartment"),
+            buyerCommunicationDetails = parseOptional(rootElement, "BuyerCommunicationDetails") { parseBuyerCommunicationDetails(it) },
+            deliveryPartyDetails = parseOptional(rootElement, "DeliveryPartyDetails") { parseDeliveryPartyDetails(it) },
+            deliveryOrganisationUnitNumber = getOptionalText(rootElement, "DeliveryOrganisationUnitNumber"),
+            deliverySiteCode = getOptionalText(rootElement, "DeliverySiteCode"),
+            deliveryContactPersonName = getOptionalText(rootElement, "DeliveryContactPersonName"),
+            deliveryContactPersonFunction = getTextList(rootElement, "DeliveryContactPersonFunction"),
+            deliveryContactPersonDepartment = getTextList(rootElement, "DeliveryContactPersonDepartment"),
+            deliveryCommunicationDetails = parseOptional(rootElement, "DeliveryCommunicationDetails") { parseDeliveryCommunicationDetails(it) },
+            deliveryDetails = parseOptional(rootElement, "DeliveryDetails") { parseDeliveryDetails(it) },
+            anyPartyDetails = parseList(rootElement, "AnyPartyDetails") { parseAnyPartyDetails(it) },
+            invoiceDetails = parseRequired(rootElement, "InvoiceDetails") { parseInvoiceDetails(it) },
+            paymentCardInfo = parseOptional(rootElement, "PaymentCardInfo") { parsePaymentCardInfo(it) },
+            directDebitInfo = parseOptional(rootElement, "DirectDebitInfo") { parseDirectDebitInfo(it) },
+            paymentStatusDetails = parseOptional(rootElement, "PaymentStatusDetails") { parsePaymentStatusDetails(it) },
+            partialPaymentDetails = parseList(rootElement, "PartialPaymentDetails") { parsePartialPaymentDetails(it) },
+            factoringAgreementDetails = parseOptional(rootElement, "FactoringAgreementDetails") { parseFactoringAgreementDetails(it) },
+            virtualBankBarcode = getOptionalText(rootElement, "VirtualBankBarcode"),
+            invoiceRows = parseList(rootElement, "InvoiceRow") { parseInvoiceRow(it) } ?: emptyList(),
+            specificationDetails = parseOptional(rootElement, "SpecificationDetails") { parseSpecificationDetails(it) },
+            epiDetails = parseRequired(rootElement, "EpiDetails") { parseEpiDetails(it) },
+            invoiceUrlNameText = getTextList(rootElement, "InvoiceUrlNameText"),
+            invoiceUrlText = getTextList(rootElement, "InvoiceUrlText"),
+            storageUrlText = getOptionalText(rootElement, "StorageUrlText"),
+            layOutIdentifier = getOptionalText(rootElement, "LayOutIdentifier"),
+            invoiceSegmentIdentifier = getOptionalText(rootElement, "InvoiceSegmentIdentifier"),
+            controlChecksum = getOptionalText(rootElement, "ControlChecksum"),
+            messageChecksum = getOptionalText(rootElement, "MessageChecksum"),
+            controlStampText = getOptionalText(rootElement, "ControlStampText"),
+            acceptanceStampText = getOptionalText(rootElement, "AcceptanceStampText"),
+            originalInvoiceFormat = getOptionalText(rootElement, "OriginalInvoiceFormat"),
+            attachmentMessageDetails = parseOptional(rootElement, "AttachmentMessageDetails") { parseAttachmentMessageDetails(it) }
         )
     }
 
+    // Parsing methods for each complex type
     private fun parseMessageTransmissionDetails(element: Element): MessageTransmissionDetails {
         return MessageTransmissionDetails(
-            messageIdentifier = element.getFirstElementText("MessageIdentifier"),
-            messageSenderDetails = MessageSenderDetails(
-                fromIdentifier = element.getFirstElement("MessageSenderDetails").getFirstElementText("FromIdentifier"),
-                fromIntermediator = element.getFirstElement("MessageSenderDetails").getFirstElementText("FromIntermediator")
-            ),
-            messageReceiverDetails = MessageReceiverDetails(
-                toIdentifier = element.getFirstElement("MessageReceiverDetails").getFirstElementText("ToIdentifier"),
-                toIntermediator = element.getFirstElement("MessageReceiverDetails").getFirstElementText("ToIntermediator")
-            ),
-            messageDetails = element.getFirstElement("MessageDetails").let { details ->
+            messageSenderDetails = parseRequired(element, "MessageSenderDetails") {
+                MessageSenderDetails(
+                    fromIdentifier = getRequiredText(it, "FromIdentifier"),
+                    fromIntermediator = getRequiredText(it, "FromIntermediator")
+                )
+            },
+            messageReceiverDetails = parseRequired(element, "MessageReceiverDetails") {
+                MessageReceiverDetails(
+                    toIdentifier = getRequiredText(it, "ToIdentifier"),
+                    toIntermediator = getRequiredText(it, "ToIntermediator")
+                )
+            },
+            messageDetails = parseRequired(element, "MessageDetails") {
                 MessageDetails(
-                    messageTimeStamp = parseDate(details.getFirstElementText("MessageTimeStamp")),
-                    implementationCode = details.getFirstElementTextOrNull("ImplementationCode"),
-                    refToMessageIdentifier = details.getFirstElementTextOrNull("RefToMessageIdentifier")
+                    messageIdentifier = getRequiredText(it, "MessageIdentifier"),
+                    messageTimeStamp = parseDateTime(getRequiredText(it, "MessageTimeStamp")),
+                    refToMessageIdentifier = getOptionalText(it, "RefToMessageIdentifier"),
+                    implementationCode = getOptionalText(it, "ImplementationCode")
                 )
             }
         )
@@ -72,654 +115,577 @@ class FinvoiceXmlParser {
 
     private fun parseSellerPartyDetails(element: Element): SellerPartyDetails {
         return SellerPartyDetails(
-            sellerPartyIdentifier = element.getFirstElementText("SellerPartyIdentifier"),
-            sellerPartyIdentifierUrlText = element.getFirstElementTextOrNull("SellerPartyIdentifierUrlText"),
-            sellerOrganisationName = element.getElementsText("SellerOrganisationName"),
-            sellerOrganisationTradingName = element.getFirstElementTextOrNull("SellerOrganisationTradingName"),
-            sellerOrganisationDepartment = element.getElementsText("SellerOrganisationDepartment").takeIf { it.isNotEmpty() },
-            sellerCode = element.getFirstElementTextOrNull("SellerCode"),
-            sellerPostalAddressDetails = element.getFirstElementOrNull("SellerPostalAddressDetails")?.let { parseSellerPostalAddressDetails(it) }
+            sellerPartyIdentifier = getRequiredText(element, "SellerPartyIdentifier"),
+            sellerOrganisationName = getTextList(element, "SellerOrganisationName"),
+            sellerOrganisationTradingName = getOptionalText(element, "SellerOrganisationTradingName"),
+            sellerOrganisationDepartment = getTextList(element, "SellerOrganisationDepartment"),
+            sellerCode = getOptionalText(element, "SellerCode"),
+            sellerPostalAddressDetails = parseOptional(element, "SellerPostalAddressDetails") { parseSellerPostalAddressDetails(it) }
         )
     }
 
     private fun parseSellerPostalAddressDetails(element: Element): SellerPostalAddressDetails {
         return SellerPostalAddressDetails(
-            sellerStreetName = element.getElementsText("SellerStreetName").takeIf { it.isNotEmpty() },
-            sellerTownName = element.getFirstElementTextOrNull("SellerTownName"),
-            sellerPostCodeIdentifier = element.getFirstElementTextOrNull("SellerPostCodeIdentifier"),
-            sellerCountrySubdivision = element.getFirstElementTextOrNull("SellerCountrySubdivision"),
-            countryCode = element.getFirstElementTextOrNull("CountryCode"),
-            countryName = element.getFirstElementTextOrNull("CountryName"),
-            sellerPostOfficeBoxIdentifier = element.getFirstElementTextOrNull("SellerPostOfficeBoxIdentifier")
+            sellerStreetName = getTextList(element, "SellerStreetName"),
+            sellerTownName = getOptionalText(element, "SellerTownName"),
+            sellerPostCodeIdentifier = getOptionalText(element, "SellerPostCodeIdentifier"),
+            sellerCountryCode = getOptionalText(element, "SellerCountryCode"),
+            sellerCountryName = getOptionalText(element, "SellerCountryName"),
+            sellerPostOfficeBoxIdentifier = getOptionalText(element, "SellerPostOfficeBoxIdentifier")
         )
     }
 
     private fun parseSellerCommunicationDetails(element: Element): SellerCommunicationDetails {
         return SellerCommunicationDetails(
-            sellerPhoneNumberIdentifier = element.getFirstElementTextOrNull("SellerPhoneNumberIdentifier"),
-            sellerEmailaddressIdentifier = element.getFirstElementTextOrNull("SellerEmailaddressIdentifier")
+            sellerPhoneNumberIdentifier = getOptionalText(element, "SellerPhoneNumberIdentifier"),
+            sellerFaxNumberIdentifier = getOptionalText(element, "SellerFaxNumberIdentifier"),
+            sellerEmailaddressIdentifier = getOptionalText(element, "SellerEmailaddressIdentifier"),
+            sellerWebaddressIdentifier = getOptionalText(element, "SellerWebaddressIdentifier")
         )
     }
 
     private fun parseSellerInformationDetails(element: Element): SellerInformationDetails {
         return SellerInformationDetails(
-            sellerVatIdentifier = element.getFirstElementTextOrNull("SellerVatIdentifier"),
-            sellerTaxRegistrationText = element.getFirstElementTextOrNull("SellerTaxRegistrationText"),
-            sellerOfficialPostalAddressDetails = element.getFirstElementOrNull("SellerOfficialPostalAddressDetails")?.let { parseSellerOfficialPostalAddressDetails(it) },
-            sellerCommonTaxRegistrationText = element.getFirstElementTextOrNull("SellerCommonTaxRegistrationText"),
-            sellerOrganisationUnitNumber = element.getFirstElementTextOrNull("SellerOrganisationUnitNumber"),
-            sellerHomeStateIdentifier = element.getFirstElementTextOrNull("SellerHomeStateIdentifier"),
-            sellerVatRegistrationText = element.getFirstElementTextOrNull("SellerVatRegistrationText"),
-            sellerVatRegistrationDate = element.getFirstElementTextOrNull("SellerVatRegistrationDate")?.let { parseDate(it) },
-            sellerAdditionalIdentifiers = element.getElementsText("SellerAdditionalIdentifier").takeIf { it.isNotEmpty() }
+            sellerOfficialPostalAddressDetails = parseOptional(element, "SellerOfficialPostalAddressDetails") { parseSellerOfficialPostalAddressDetails(it) },
+            sellerHomeTownName = getOptionalText(element, "SellerHomeTownName"),
+            sellerVatRegistrationText = getOptionalText(element, "SellerVatRegistrationText"),
+            sellerVatRegistrationDate = getOptionalDate(element, "SellerVatRegistrationDate"),
+            sellerTaxRegistrationText = getOptionalText(element, "SellerTaxRegistrationText"),
+            sellerPhoneNumber = getOptionalText(element, "SellerPhoneNumber"),
+            sellerFaxNumber = getOptionalText(element, "SellerFaxNumber"),
+            sellerCommonEmailaddressIdentifier = getOptionalText(element, "SellerCommonEmailaddressIdentifier"),
+            sellerWebaddressIdentifier = getOptionalText(element, "SellerWebaddressIdentifier"),
+            sellerFreeText = getTextList(element, "SellerFreeText"),
+            sellerAccountDetails = parseList(element, "SellerAccountDetails") { parseSellerAccountDetails(it) }
         )
     }
 
     private fun parseSellerOfficialPostalAddressDetails(element: Element): SellerOfficialPostalAddressDetails {
         return SellerOfficialPostalAddressDetails(
-            sellerOfficialStreetName = element.getElementsText("SellerOfficialStreetName").takeIf { it.isNotEmpty() },
-            sellerOfficialTownName = element.getFirstElementTextOrNull("SellerOfficialTownName"),
-            sellerOfficialPostCodeIdentifier = element.getFirstElementTextOrNull("SellerOfficialPostCodeIdentifier"),
-            sellerOfficialCountrySubdivision = element.getFirstElementTextOrNull("SellerOfficialCountrySubdivision"),
-            countryCode = element.getFirstElementTextOrNull("CountryCode"),
-            countryName = element.getFirstElementTextOrNull("CountryName")
+            sellerOfficialStreetName = getTextList(element, "SellerOfficialStreetName"),
+            sellerOfficialTownName = getOptionalText(element, "SellerOfficialTownName"),
+            sellerOfficialPostCodeIdentifier = getOptionalText(element, "SellerOfficialPostCodeIdentifier"),
+            sellerOfficialCountryCode = getOptionalText(element, "SellerOfficialCountryCode"),
+            sellerOfficialCountryName = getOptionalText(element, "SellerOfficialCountryName"),
+            sellerOfficialPostOfficeBoxIdentifier = getOptionalText(element, "SellerOfficialPostOfficeBoxIdentifier")
         )
     }
 
-    private fun parseInvoiceDetails(element: Element): InvoiceDetails {
-        return InvoiceDetails(
-            invoiceTypeCode = element.getFirstElementText("InvoiceTypeCode"),
-            invoiceTypeText = element.getFirstElementTextOrNull("InvoiceTypeText"),
-            originCode = element.getFirstElementTextOrNull("OriginCode"),
-            originText = element.getFirstElementTextOrNull("OriginText"),
-            invoiceNumber = element.getFirstElementText("InvoiceNumber"),
-            invoiceDate = parseDate(element.getFirstElementText("InvoiceDate")),
-            originalInvoiceNumber = element.getFirstElementTextOrNull("OriginalInvoiceNumber"),
-            originalInvoiceDate = element.getFirstElementTextOrNull("OriginalInvoiceDate")?.let { parseDate(it) },
-            invoicingPeriodStartDate = element.getFirstElementTextOrNull("InvoicingPeriodStartDate")?.let { parseDate(it) },
-            invoicingPeriodEndDate = element.getFirstElementTextOrNull("InvoicingPeriodEndDate")?.let { parseDate(it) },
-            sellerReferenceIdentifier = element.getFirstElementTextOrNull("SellerReferenceIdentifier"),
-            sellerReferenceIdentifierUrlText = element.getFirstElementTextOrNull("SellerReferenceIdentifierUrlText"),
-            buyersSellerIdentifier = element.getFirstElementTextOrNull("BuyersSellerIdentifier"),
-            sellersBuyerIdentifier = element.getFirstElementTextOrNull("SellersBuyerIdentifier"),
-            orderIdentifier = element.getFirstElementTextOrNull("OrderIdentifier"),
-            orderIdentifierUrlText = element.getFirstElementTextOrNull("OrderIdentifierUrlText"),
-            ordererName = element.getFirstElementTextOrNull("OrdererName"),
-            orderDate = element.getFirstElementTextOrNull("OrderDate")?.let { parseDate(it) },
-            agreementIdentifier = element.getFirstElementTextOrNull("AgreementIdentifier"),
-            agreementIdentifierUrlText = element.getFirstElementTextOrNull("AgreementIdentifierUrlText"),
-            agreementTypeText = element.getFirstElementTextOrNull("AgreementTypeText"),
-            agreementTypeCode = element.getFirstElementTextOrNull("AgreementTypeCode"),
-            agreementDate = element.getFirstElementTextOrNull("AgreementDate")?.let { parseDate(it) },
-            notificationIdentifier = element.getFirstElementTextOrNull("NotificationIdentifier"),
-            notificationDate = element.getFirstElementTextOrNull("NotificationDate")?.let { parseDate(it) },
-            registrationNumberIdentifier = element.getFirstElementTextOrNull("RegistrationNumberIdentifier"),
-            controllerIdentifier = element.getFirstElementTextOrNull("ControllerIdentifier"),
-            controllerName = element.getFirstElementTextOrNull("ControllerName"),
-            controlDate = element.getFirstElementTextOrNull("ControlDate")?.let { parseDate(it) },
-            buyerReferenceIdentifier = element.getFirstElementTextOrNull("BuyerReferenceIdentifier"),
-            projectReferenceIdentifier = element.getFirstElementTextOrNull("ProjectReferenceIdentifier"),
-            definitionDetails = element.getElements("DefinitionDetails").map { parseDefinitionDetails(it) }.takeIf { it.isNotEmpty() },
-            invoiceFreeText = element.getElementsText("InvoiceFreeText").takeIf { it.isNotEmpty() },
-            invoiceTotalVatExcludedAmount = parseBigDecimal(element.getFirstElementText("InvoiceTotalVatExcludedAmount")),
-            invoiceTotalVatAmount = parseBigDecimal(element.getFirstElementText("InvoiceTotalVatAmount")),
-            invoiceTotalVatIncludedAmount = parseBigDecimal(element.getFirstElementText("InvoiceTotalVatIncludedAmount")),
-            invoiceTotalRoundoffAmount = element.getFirstElementTextOrNull("InvoiceTotalRoundoffAmount")?.let { parseBigDecimal(it) },
-            creditLimitAmount = element.getFirstElementTextOrNull("CreditLimitAmount")?.let { parseBigDecimal(it) },
-            operationLimitAmount = element.getFirstElementTextOrNull("OperationLimitAmount")?.let { parseBigDecimal(it) },
-            monthlyAmount = element.getFirstElementTextOrNull("MonthlyAmount")?.let { parseBigDecimal(it) },
-            shortProposedAccountIdentifier = element.getFirstElementTextOrNull("ShortProposedAccountIdentifier"),
-            normalProposedAccountIdentifier = element.getFirstElementTextOrNull("NormalProposedAccountIdentifier"),
-            proposedAccountText = element.getFirstElementTextOrNull("ProposedAccountText"),
-            accountDimensionText = element.getFirstElementTextOrNull("AccountDimensionText"),
-            sellerAccountText = element.getFirstElementTextOrNull("SellerAccountText"),
-            vatPoint = element.getFirstElementTextOrNull("VatPoint")?.let { parseDate(it) },
-            vatSpecificationDetails = element.getElements("VatSpecificationDetails").map { parseVatSpecificationDetails(it) }.takeIf { it.isNotEmpty() },
-            invoiceTotalVatAccountingAmount = element.getFirstElementTextOrNull("InvoiceTotalVatAccountingAmount")?.let { parseBigDecimal(it) },
-            paymentTermsDetails = element.getFirstElementOrNull("PaymentTermsDetails")?.let { parsePaymentTermsDetails(it) },
-            discountDetails = element.getElements("DiscountDetails").map { parseDiscountDetails(it) }.takeIf { it.isNotEmpty() },
-            rowsTotalVatExcludedAmount = element.getFirstElementTextOrNull("RowsTotalVatExcludedAmount")?.let { parseBigDecimal(it) },
-            totalWeightGross = element.getFirstElementTextOrNull("TotalWeightGross")?.let { parseBigDecimal(it) },
-            waybillIdentifier = element.getFirstElementTextOrNull("WaybillIdentifier"),
-            waybillTypeCode = element.getFirstElementTextOrNull("WaybillTypeCode"),
-            clearanceIdentifier = element.getFirstElementTextOrNull("ClearanceIdentifier"),
-            deliveryNoteIdentifier = element.getFirstElementTextOrNull("DeliveryNoteIdentifier"),
-            deliveryPeriodDetails = element.getFirstElementOrNull("DeliveryPeriodDetails")?.let { parseDeliveryPeriodDetails(it) },
-            modeOfTransportIdentifier = element.getFirstElementTextOrNull("ModeOfTransportIdentifier"),
-            carrierName = element.getFirstElementTextOrNull("CarrierName"),
-            containerIdentifier = element.getFirstElementTextOrNull("ContainerIdentifier"),
-            shipName = element.getFirstElementTextOrNull("ShipName"),
-            transportInformationDate = element.getFirstElementTextOrNull("TransportInformationDate")?.let { parseDate(it) },
-            countryOfOrigin = element.getFirstElementTextOrNull("CountryOfOrigin"),
-            countryOfDestinationName = element.getFirstElementTextOrNull("CountryOfDestinationName"),
-            placeOfDischarge = element.getFirstElementTextOrNull("PlaceOfDischarge"),
-            finalDestinationName = element.getFirstElementTextOrNull("FinalDestinationName"),
-            manufacturerArticleIdentifier = element.getFirstElementTextOrNull("ManufacturerArticleIdentifier"),
-            manufacturerIdentifier = element.getFirstElementTextOrNull("ManufacturerIdentifier"),
-            manufacturerName = element.getFirstElementTextOrNull("ManufacturerName"),
-            manufacturerCountryCode = element.getFirstElementTextOrNull("ManufacturerCountryCode"),
-            manufacturerCountryName = element.getFirstElementTextOrNull("ManufacturerCountryName"),
-            manufacturerOrderIdentifier = element.getFirstElementTextOrNull("ManufacturerOrderIdentifier"),
-            packageDetails = element.getFirstElementOrNull("PackageDetails")?.let { parsePackageDetails(it) }
+    private fun parseSellerAccountDetails(element: Element): SellerAccountDetails {
+        val accountIdElement = getElement(element, "SellerAccountID")!!
+        return SellerAccountDetails(
+            sellerAccountID = SellerAccountID(
+                value = accountIdElement.textContent.trim(),
+                identificationSchemeName = accountIdElement.getAttribute("IdentificationSchemeName")
+            ),
+            sellerBic = getOptionalText(element, "SellerBic")
         )
     }
 
-    private fun parseDefinitionDetails(element: Element): DefinitionDetails {
-        return DefinitionDetails(
-            definitionHeaderText = element.getFirstElementText("DefinitionHeaderText"),
-            definitionValue = element.getFirstElementText("DefinitionValue")
+    private fun parseInvoiceSenderPartyDetails(element: Element): InvoiceSenderPartyDetails {
+        return InvoiceSenderPartyDetails(
+            invoiceSenderPartyIdentifier = getRequiredText(element, "InvoiceSenderPartyIdentifier"),
+            invoiceSenderOrganisationName = getTextList(element, "InvoiceSenderOrganisationName"),
+            invoiceSenderCode = getOptionalText(element, "InvoiceSenderCode")
         )
     }
 
-    private fun parseDeliveryPeriodDetails(element: Element): DeliveryPeriodDetails {
-        return DeliveryPeriodDetails(
-            startDate = element.getFirstElementTextOrNull("StartDate")?.let { parseDate(it) },
-            endDate = element.getFirstElementTextOrNull("EndDate")?.let { parseDate(it) }
-        )
-    }
-
-    private fun parsePackageDetails(element: Element): PackageDetails {
-        return PackageDetails(
-            packageLength = element.getFirstElementTextOrNull("PackageLength")?.let { parseBigDecimal(it) },
-            packageWidth = element.getFirstElementTextOrNull("PackageWidth")?.let { parseBigDecimal(it) },
-            packageHeight = element.getFirstElementTextOrNull("PackageHeight")?.let { parseBigDecimal(it) },
-            packageNetWeight = element.getFirstElementTextOrNull("PackageNetWeight")?.let { parseBigDecimal(it) },
-            packageGrossWeight = element.getFirstElementTextOrNull("PackageGrossWeight")?.let { parseBigDecimal(it) },
-            packageVolume = element.getFirstElementTextOrNull("PackageVolume")?.let { parseBigDecimal(it) }
-        )
-    }
-
-    private fun parseBuyerPartyDetails(element: Element): BuyerPartyDetails {
-        return BuyerPartyDetails(
-            buyerPartyIdentifier = element.getFirstElementText("BuyerPartyIdentifier"),
-            buyerPartyIdentifierUrlText = element.getFirstElementTextOrNull("BuyerPartyIdentifierUrlText"),
-            buyerOrganisationName = element.getElementsText("BuyerOrganisationName"),
-            buyerOrganisationTradingName = element.getFirstElementTextOrNull("BuyerOrganisationTradingName"),
-            buyerOrganisationDepartment = element.getElementsText("BuyerOrganisationDepartment").takeIf { it.isNotEmpty() },
-            buyerCode = element.getFirstElementTextOrNull("BuyerCode"),
-            buyerPostalAddressDetails = element.getFirstElementOrNull("BuyerPostalAddressDetails")?.let { parseBuyerPostalAddressDetails(it) }
-        )
-    }
-
-    private fun parseBuyerPostalAddressDetails(element: Element): BuyerPostalAddressDetails {
-        return BuyerPostalAddressDetails(
-            buyerStreetName = element.getElementsText("BuyerStreetName").takeIf { it.isNotEmpty() },
-            buyerTownName = element.getFirstElementTextOrNull("BuyerTownName"),
-            buyerPostCodeIdentifier = element.getFirstElementTextOrNull("BuyerPostCodeIdentifier"),
-            buyerCountrySubdivision = element.getFirstElementTextOrNull("BuyerCountrySubdivision"),
-            countryCode = element.getFirstElementTextOrNull("CountryCode"),
-            countryName = element.getFirstElementTextOrNull("CountryName"),
-            buyerPostOfficeBoxIdentifier = element.getFirstElementTextOrNull("BuyerPostOfficeBoxIdentifier")
-        )
-    }
-
-    private fun parseBuyerCommunicationDetails(element: Element): BuyerCommunicationDetails {
-        return BuyerCommunicationDetails(
-            buyerPhoneNumberIdentifier = element.getFirstElementTextOrNull("BuyerPhoneNumberIdentifier"),
-            buyerEmailaddressIdentifier = element.getFirstElementTextOrNull("BuyerEmailaddressIdentifier")
-        )
-    }
-
-    private fun parseBuyerInformationDetails(element: Element): BuyerInformationDetails {
-        return BuyerInformationDetails(
-            buyerVatIdentifier = element.getFirstElementTextOrNull("BuyerVatIdentifier"),
-            buyerTaxRegistrationText = element.getFirstElementTextOrNull("BuyerTaxRegistrationText"),
-            buyerOfficialPostalAddressDetails = element.getFirstElementOrNull("BuyerOfficialPostalAddressDetails")?.let { parseBuyerOfficialPostalAddressDetails(it) },
-            buyerCommonTaxRegistrationText = element.getFirstElementTextOrNull("BuyerCommonTaxRegistrationText"),
-            buyerOrganisationUnitNumber = element.getFirstElementTextOrNull("BuyerOrganisationUnitNumber"),
-            buyerHomeStateIdentifier = element.getFirstElementTextOrNull("BuyerHomeStateIdentifier"),
-            buyerVatRegistrationText = element.getFirstElementTextOrNull("BuyerVatRegistrationText"),
-            buyerVatRegistrationDate = element.getFirstElementTextOrNull("BuyerVatRegistrationDate")?.let { parseDate(it) }
-        )
-    }
-
-    private fun parseBuyerOfficialPostalAddressDetails(element: Element): BuyerOfficialPostalAddressDetails {
-        return BuyerOfficialPostalAddressDetails(
-            buyerOfficialStreetName = element.getElementsText("BuyerOfficialStreetName").takeIf { it.isNotEmpty() },
-            buyerOfficialTownName = element.getFirstElementTextOrNull("BuyerOfficialTownName"),
-            buyerOfficialPostCodeIdentifier = element.getFirstElementTextOrNull("BuyerOfficialPostCodeIdentifier"),
-            buyerOfficialCountrySubdivision = element.getFirstElementTextOrNull("BuyerOfficialCountrySubdivision"),
-            countryCode = element.getFirstElementTextOrNull("CountryCode"),
-            countryName = element.getFirstElementTextOrNull("CountryName")
-        )
-    }
-
-    private fun parseDeliveryDetails(element: Element): DeliveryDetails {
-        return DeliveryDetails(
-            deliveryDate = element.getFirstElementTextOrNull("DeliveryDate")?.let { parseDate(it) },
-            deliveryPeriodDetails = element.getFirstElementOrNull("DeliveryPeriodDetails")?.let { parseDeliveryPeriodDetails(it) },
-            shipmentPartyDetails = element.getFirstElementOrNull("ShipmentPartyDetails")?.let { parseShipmentPartyDetails(it) },
-            deliveryMethodText = element.getFirstElementTextOrNull("DeliveryMethodText"),
-            deliveryTermsText = element.getFirstElementTextOrNull("DeliveryTermsText"),
-            deliveryTermsCode = element.getFirstElementTextOrNull("DeliveryTermsCode"),
-            terminalAddressText = element.getFirstElementTextOrNull("TerminalAddressText"),
-            waybillIdentifier = element.getFirstElementTextOrNull("WaybillIdentifier"),
-            waybillTypeCode = element.getFirstElementTextOrNull("WaybillTypeCode"),
-            clearanceIdentifier = element.getFirstElementTextOrNull("ClearanceIdentifier"),
-            modeOfTransportIdentifier = element.getFirstElementTextOrNull("ModeOfTransportIdentifier"),
-            carrierName = element.getFirstElementTextOrNull("CarrierName"),
-            transportInformationDate = element.getFirstElementTextOrNull("TransportInformationDate")?.let { parseDate(it) },
-            countryOfOrigin = element.getFirstElementTextOrNull("CountryOfOrigin"),
-            countryOfDestinationName = element.getFirstElementTextOrNull("CountryOfDestinationName"),
-            placeOfDischarge = element.getFirstElementTextOrNull("PlaceOfDischarge"),
-            finalDestinationName = element.getFirstElementTextOrNull("FinalDestinationName"),
-            manufacturerIdentifier = element.getFirstElementTextOrNull("ManufacturerIdentifier"),
-            manufacturerName = element.getFirstElementTextOrNull("ManufacturerName"),
-            manufacturerCountryCode = element.getFirstElementTextOrNull("ManufacturerCountryCode"),
-            manufacturerCountryName = element.getFirstElementTextOrNull("ManufacturerCountryName")
-        )
-    }
-
-    private fun parseShipmentPartyDetails(element: Element): ShipmentPartyDetails {
-        return ShipmentPartyDetails(
-            shipmentPartyIdentifier = element.getFirstElementTextOrNull("ShipmentPartyIdentifier"),
-            shipmentPartyIdentifierUrlText = element.getFirstElementTextOrNull("ShipmentPartyIdentifierUrlText"),
-            shipmentOrganisationName = element.getElementsText("ShipmentOrganisationName").takeIf { it.isNotEmpty() },
-            shipmentOrganisationDepartment = element.getElementsText("ShipmentOrganisationDepartment").takeIf { it.isNotEmpty() },
-            shipmentCode = element.getFirstElementTextOrNull("ShipmentCode"),
-            shipmentSiteCode = element.getFirstElementTextOrNull("ShipmentSiteCode"),
-            shipmentPostalAddressDetails = element.getFirstElementOrNull("ShipmentPostalAddressDetails")?.let { parseShipmentPostalAddressDetails(it) }
-        )
-    }
-
-    private fun parseShipmentPostalAddressDetails(element: Element): ShipmentPostalAddressDetails {
-        return ShipmentPostalAddressDetails(
-            shipmentStreetName = element.getElementsText("ShipmentStreetName").takeIf { it.isNotEmpty() },
-            shipmentTownName = element.getFirstElementTextOrNull("ShipmentTownName"),
-            shipmentPostCodeIdentifier = element.getFirstElementTextOrNull("ShipmentPostCodeIdentifier"),
-            shipmentCountrySubdivision = element.getFirstElementTextOrNull("ShipmentCountrySubdivision"),
-            countryCode = element.getFirstElementTextOrNull("CountryCode"),
-            countryName = element.getFirstElementTextOrNull("CountryName")
-        )
-    }
-
-    private fun parseDeliveryPartyDetails(element: Element): DeliveryPartyDetails {
-        return DeliveryPartyDetails(
-            deliveryPartyIdentifier = element.getFirstElementText("DeliveryPartyIdentifier"),
-            deliveryPartyIdentifierUrlText = element.getFirstElementTextOrNull("DeliveryPartyIdentifierUrlText"),
-            deliveryOrganisationName = element.getElementsText("DeliveryOrganisationName"),
-            deliveryOrganisationTradingName = element.getFirstElementTextOrNull("DeliveryOrganisationTradingName"),
-            deliveryOrganisationDepartment = element.getElementsText("DeliveryOrganisationDepartment").takeIf { it.isNotEmpty() },
-            deliveryCode = element.getFirstElementTextOrNull("DeliveryCode"),
-            deliveryPostalAddressDetails = element.getFirstElementOrNull("DeliveryPostalAddressDetails")?.let { parseDeliveryPostalAddressDetails(it) }
-        )
-    }
-
-    private fun parseDeliveryPostalAddressDetails(element: Element): DeliveryPostalAddressDetails {
-        return DeliveryPostalAddressDetails(
-            deliveryStreetName = element.getElementsText("DeliveryStreetName").takeIf { it.isNotEmpty() },
-            deliveryTownName = element.getFirstElementTextOrNull("DeliveryTownName"),
-            deliveryPostCodeIdentifier = element.getFirstElementTextOrNull("DeliveryPostCodeIdentifier"),
-            deliveryCountrySubdivision = element.getFirstElementTextOrNull("DeliveryCountrySubdivision"),
-            countryCode = element.getFirstElementTextOrNull("CountryCode"),
-            countryName = element.getFirstElementTextOrNull("CountryName"),
-            deliveryPostOfficeBoxIdentifier = element.getFirstElementTextOrNull("DeliveryPostOfficeBoxIdentifier")
-        )
-    }
-
-    private fun parseInvoiceRecipientDetails(element: Element): InvoiceRecipientDetails {
-        return InvoiceRecipientDetails(
-            invoiceRecipientPartyIdentifier = element.getFirstElementText("InvoiceRecipientPartyIdentifier"),
-            invoiceRecipientOrganisationName = element.getElementsText("InvoiceRecipientOrganisationName"),
-            invoiceRecipientOrganisationTradingName = element.getFirstElementTextOrNull("InvoiceRecipientOrganisationTradingName"),
-            invoiceRecipientDepartment = element.getElementsText("InvoiceRecipientDepartment").takeIf { it.isNotEmpty() },
-            invoiceRecipientCode = element.getFirstElementTextOrNull("InvoiceRecipientCode"),
-            invoiceRecipientPostalAddressDetails = element.getFirstElementOrNull("InvoiceRecipientPostalAddressDetails")?.let { parseInvoiceRecipientPostalAddressDetails(it) }
+    private fun parseInvoiceRecipientPartyDetails(element: Element): InvoiceRecipientPartyDetails {
+        return InvoiceRecipientPartyDetails(
+            invoiceRecipientPartyIdentifier = getRequiredText(element, "InvoiceRecipientPartyIdentifier"),
+            invoiceRecipientOrganisationName = getTextList(element, "InvoiceRecipientOrganisationName"),
+            invoiceRecipientDepartment = getTextList(element, "InvoiceRecipientDepartment"),
+            invoiceRecipientCode = getOptionalText(element, "InvoiceRecipientCode"),
+            invoiceRecipientPostalAddressDetails = parseOptional(element, "InvoiceRecipientPostalAddressDetails") { parseInvoiceRecipientPostalAddressDetails(it) }
         )
     }
 
     private fun parseInvoiceRecipientPostalAddressDetails(element: Element): InvoiceRecipientPostalAddressDetails {
         return InvoiceRecipientPostalAddressDetails(
-            invoiceRecipientStreetName = element.getElementsText("InvoiceRecipientStreetName").takeIf { it.isNotEmpty() },
-            invoiceRecipientTownName = element.getFirstElementTextOrNull("InvoiceRecipientTownName"),
-            invoiceRecipientPostCodeIdentifier = element.getFirstElementTextOrNull("InvoiceRecipientPostCodeIdentifier"),
-            invoiceRecipientCountrySubdivision = element.getFirstElementTextOrNull("InvoiceRecipientCountrySubdivision"),
-            countryCode = element.getFirstElementTextOrNull("CountryCode"),
-            countryName = element.getFirstElementTextOrNull("CountryName"),
-            invoiceRecipientPostOfficeBoxIdentifier = element.getFirstElementTextOrNull("InvoiceRecipientPostOfficeBoxIdentifier")
+            invoiceRecipientStreetName = getTextList(element, "InvoiceRecipientStreetName"),
+            invoiceRecipientTownName = getOptionalText(element, "InvoiceRecipientTownName"),
+            invoiceRecipientPostCodeIdentifier = getOptionalText(element, "InvoiceRecipientPostCodeIdentifier"),
+            invoiceRecipientCountryCode = getOptionalText(element, "InvoiceRecipientCountryCode"),
+            invoiceRecipientCountryName = getOptionalText(element, "InvoiceRecipientCountryName"),
+            invoiceRecipientPostOfficeBoxIdentifier = getOptionalText(element, "InvoiceRecipientPostOfficeBoxIdentifier")
         )
     }
 
     private fun parseInvoiceRecipientCommunicationDetails(element: Element): InvoiceRecipientCommunicationDetails {
         return InvoiceRecipientCommunicationDetails(
-            invoiceRecipientPhoneNumberIdentifier = element.getFirstElementTextOrNull("InvoiceRecipientPhoneNumberIdentifier"),
-            invoiceRecipientEmailaddressIdentifier = element.getFirstElementTextOrNull("InvoiceRecipientEmailaddressIdentifier")
+            invoiceRecipientPhoneNumberIdentifier = getOptionalText(element, "InvoiceRecipientPhoneNumberIdentifier"),
+            invoiceRecipientFaxNumberIdentifier = getOptionalText(element, "InvoiceRecipientFaxNumberIdentifier"),
+            invoiceRecipientEmailaddressIdentifier = getOptionalText(element, "InvoiceRecipientEmailaddressIdentifier"),
+            invoiceRecipientWebaddressIdentifier = getOptionalText(element, "InvoiceRecipientWebaddressIdentifier")
         )
     }
 
-    private fun parseInvoiceRow(element: Element): InvoiceRow {
-        return InvoiceRow(
-            articleIdentifier = element.getFirstElementTextOrNull("ArticleIdentifier"),
-            articleGroupIdentifier = element.getFirstElementTextOrNull("ArticleGroupIdentifier"),
-            articleName = element.getFirstElementTextOrNull("ArticleName"),
-            articleDescription = element.getElementsText("ArticleDescription").takeIf { it.isNotEmpty() },
-            articleInfoUrlText = element.getFirstElementTextOrNull("ArticleInfoUrlText"),
-            buyerArticleIdentifier = element.getFirstElementTextOrNull("BuyerArticleIdentifier"),
-            eanCode = element.getFirstElementTextOrNull("EanCode"),
-            registrationNumberIdentifier = element.getFirstElementTextOrNull("RegistrationNumberIdentifier"),
-            serialNumberIdentifier = element.getFirstElementTextOrNull("SerialNumberIdentifier"),
-            rowIdentifier = element.getFirstElementTextOrNull("RowIdentifier"),
-            rowIdentifierUrlText = element.getFirstElementTextOrNull("RowIdentifierUrlText"),
-            rowIdentifierDate = element.getFirstElementTextOrNull("RowIdentifierDate")?.let { parseDate(it) },
-            rowOrdererName = element.getFirstElementTextOrNull("RowOrdererName"),
-            rowSalesPersonName = element.getFirstElementTextOrNull("RowSalesPersonName"),
-            rowOrderConfirmationIdentifier = element.getFirstElementTextOrNull("RowOrderConfirmationIdentifier"),
-            rowOrderConfirmationDate = element.getFirstElementTextOrNull("RowOrderConfirmationDate")?.let { parseDate(it) },
-            originalInvoiceNumber = element.getFirstElementTextOrNull("OriginalInvoiceNumber"),
-            rowActionCode = element.getFirstElementTextOrNull("RowActionCode"),
-            rowDefinitionDetails = element.getElements("RowDefinitionDetails").map { parseRowDefinitionDetails(it) }.takeIf { it.isNotEmpty() },
-            offeredQuantity = element.getFirstElementTextOrNull("OfferedQuantity")?.let { parseBigDecimal(it) },
-            deliveredQuantity = parseBigDecimal(element.getFirstElementText("DeliveredQuantity")),
-            orderedQuantity = element.getFirstElementTextOrNull("OrderedQuantity")?.let { parseBigDecimal(it) },
-            confirmedQuantity = element.getFirstElementTextOrNull("ConfirmedQuantity")?.let { parseBigDecimal(it) },
-            postDeliveredQuantity = element.getFirstElementTextOrNull("PostDeliveredQuantity")?.let { parseBigDecimal(it) },
-            invoicedQuantity = element.getFirstElementTextOrNull("InvoicedQuantity")?.let { parseBigDecimal(it) },
-            creditRequestedQuantity = element.getFirstElementTextOrNull("CreditRequestedQuantity")?.let { parseBigDecimal(it) },
-            returnedQuantity = element.getFirstElementTextOrNull("ReturnedQuantity")?.let { parseBigDecimal(it) },
-            startDate = element.getFirstElementTextOrNull("StartDate")?.let { parseDate(it) },
-            endDate = element.getFirstElementTextOrNull("EndDate")?.let { parseDate(it) },
-            unitPriceAmount = parseBigDecimal(element.getFirstElementText("UnitPriceAmount")),
-            unitPriceDiscountAmount = element.getFirstElementTextOrNull("UnitPriceDiscountAmount")?.let { parseBigDecimal(it) },
-            unitPriceNetAmount = element.getFirstElementTextOrNull("UnitPriceNetAmount")?.let { parseBigDecimal(it) },
-            unitPriceVatIncludedAmount = element.getFirstElementTextOrNull("UnitPriceVatIncludedAmount")?.let { parseBigDecimal(it) },
-            unitPriceBaseQuantity = element.getFirstElementTextOrNull("UnitPriceBaseQuantity")?.let { parseBigDecimal(it) },
-            rowIdentifierText = element.getFirstElementTextOrNull("RowIdentifierText"),
-            rowPositionIdentifier = element.getFirstElementTextOrNull("RowPositionIdentifier"),
-            rowDeliveryDate = element.getFirstElementTextOrNull("RowDeliveryDate")?.let { parseDate(it) },
-            rowDeliveryPeriodDetails = element.getFirstElementOrNull("RowDeliveryPeriodDetails")?.let { parseDeliveryPeriodDetails(it) },
-            originalRowPrice = element.getFirstElementTextOrNull("OriginalRowPrice")?.let { parseBigDecimal(it) },
-            rowFreeText = element.getElementsText("RowFreeText").takeIf { it.isNotEmpty() },
-            rowUsedQuantity = element.getFirstElementTextOrNull("RowUsedQuantity")?.let { parseBigDecimal(it) },
-            rowPreviousMeterReadingDate = element.getFirstElementTextOrNull("RowPreviousMeterReadingDate")?.let { parseDate(it) },
-            rowLatestMeterReadingDate = element.getFirstElementTextOrNull("RowLatestMeterReadingDate")?.let { parseDate(it) },
-            rowCalculatedQuantity = element.getFirstElementTextOrNull("RowCalculatedQuantity")?.let { parseBigDecimal(it) },
-            rowAveragePriceAmount = element.getFirstElementTextOrNull("RowAveragePriceAmount")?.let { parseBigDecimal(it) },
-            rowDiscountPercent = element.getFirstElementTextOrNull("RowDiscountPercent")?.let { parseBigDecimal(it) },
-            rowDiscountAmount = element.getFirstElementTextOrNull("RowDiscountAmount")?.let { parseBigDecimal(it) },
-            rowDiscountBaseAmount = element.getFirstElementTextOrNull("RowDiscountBaseAmount")?.let { parseBigDecimal(it) },
-            rowDiscountTypeCode = element.getFirstElementTextOrNull("RowDiscountTypeCode"),
-            rowDiscountTypeText = element.getFirstElementTextOrNull("RowDiscountTypeText"),
-            rowProgressiveDiscountDetails = element.getElements("RowProgressiveDiscountDetails").map { parseRowProgressiveDiscountDetails(it) }.takeIf { it.isNotEmpty() },
-            rowChargeDetails = element.getElements("RowChargeDetails").map { parseRowChargeDetails(it) }.takeIf { it.isNotEmpty() },
-            rowVatRatePercent = parseBigDecimal(element.getFirstElementText("RowVatRatePercent")),
-            rowVatCode = element.getFirstElementTextOrNull("RowVatCode"),
-            rowVatAmount = parseBigDecimal(element.getFirstElementText("RowVatAmount")),
-            rowVatExcludedAmount = parseBigDecimal(element.getFirstElementText("RowVatExcludedAmount")),
-            rowAmount = parseBigDecimal(element.getFirstElementText("RowAmount")),
-            rowTransactionDetails = element.getFirstElementOrNull("RowTransactionDetails")?.let { parseRowTransactionDetails(it) },
-            rowShortProposedAccountIdentifier = element.getFirstElementTextOrNull("RowShortProposedAccountIdentifier"),
-            rowNormalProposedAccountIdentifier = element.getFirstElementTextOrNull("RowNormalProposedAccountIdentifier"),
-            rowProposedAccountText = element.getFirstElementTextOrNull("RowProposedAccountText"),
-            rowAccountDimensionText = element.getFirstElementTextOrNull("RowAccountDimensionText"),
-            rowSellerAccountText = element.getFirstElementTextOrNull("RowSellerAccountText"),
-            sellerReferenceIdentifier = element.getFirstElementTextOrNull("SellerReferenceIdentifier"),
-            buyerReferenceIdentifier = element.getFirstElementTextOrNull("BuyerReferenceIdentifier"),
-            projectReferenceIdentifier = element.getFirstElementTextOrNull("ProjectReferenceIdentifier"),
-            overDuePaymentDetails = element.getFirstElementOrNull("OverDuePaymentDetails")?.let { parseOverDuePaymentDetails(it) },
-            rowAgreementDetails = element.getFirstElementOrNull("RowAgreementDetails")?.let { parseRowAgreementDetails(it) },
-            rowDeliveryDetails = element.getFirstElementOrNull("RowDeliveryDetails")?.let { parseRowDeliveryDetails(it) },
-            subInvoiceRows = element.getElements("SubInvoiceRow").map { parseSubInvoiceRow(it) }.takeIf { it.isNotEmpty() }
+    private fun parseBuyerPartyDetails(element: Element): BuyerPartyDetails {
+        return BuyerPartyDetails(
+            buyerPartyIdentifier = getRequiredText(element, "BuyerPartyIdentifier"),
+            buyerOrganisationName = getTextList(element, "BuyerOrganisationName"),
+            buyerOrganisationTradingName = getOptionalText(element, "BuyerOrganisationTradingName"),
+            buyerOrganisationDepartment = getTextList(element, "BuyerOrganisationDepartment"),
+            buyerCode = getOptionalText(element, "BuyerCode"),
+            buyerPostalAddressDetails = parseOptional(element, "BuyerPostalAddressDetails") { parseBuyerPostalAddressDetails(it) }
         )
     }
 
-    private fun parseRowDefinitionDetails(element: Element): RowDefinitionDetails {
-        return RowDefinitionDetails(
-            definitionHeaderText = element.getFirstElementText("DefinitionHeaderText"),
-            definitionValue = element.getFirstElementText("DefinitionValue")
+    private fun parseBuyerPostalAddressDetails(element: Element): BuyerPostalAddressDetails {
+        return BuyerPostalAddressDetails(
+            buyerStreetName = getTextList(element, "BuyerStreetName"),
+            buyerTownName = getOptionalText(element, "BuyerTownName"),
+            buyerPostCodeIdentifier = getOptionalText(element, "BuyerPostCodeIdentifier"),
+            buyerCountryCode = getOptionalText(element, "BuyerCountryCode"),
+            buyerCountryName = getOptionalText(element, "BuyerCountryName"),
+            buyerPostOfficeBoxIdentifier = getOptionalText(element, "BuyerPostOfficeBoxIdentifier")
         )
     }
 
-    private fun parseRowProgressiveDiscountDetails(element: Element): RowProgressiveDiscountDetails {
-        return RowProgressiveDiscountDetails(
-            progressiveDiscountBase = element.getFirstElementTextOrNull("ProgressiveDiscountBase")?.let { parseBigDecimal(it) },
-            progressiveDiscountPercent = element.getFirstElementTextOrNull("ProgressiveDiscountPercent")?.let { parseBigDecimal(it) },
-            progressiveDiscountAmount = element.getFirstElementTextOrNull("ProgressiveDiscountAmount")?.let { parseBigDecimal(it) }
+    private fun parseBuyerCommunicationDetails(element: Element): BuyerCommunicationDetails {
+        return BuyerCommunicationDetails(
+            buyerPhoneNumberIdentifier = getOptionalText(element, "BuyerPhoneNumberIdentifier"),
+            buyerFaxNumberIdentifier = getOptionalText(element, "BuyerFaxNumberIdentifier"),
+            buyerEmailaddressIdentifier = getOptionalText(element, "BuyerEmailaddressIdentifier"),
+            buyerWebaddressIdentifier = getOptionalText(element, "BuyerWebaddressIdentifier")
         )
     }
 
-    private fun parseRowChargeDetails(element: Element): RowChargeDetails {
-        return RowChargeDetails(
-            chargeTypeCode = element.getFirstElementTextOrNull("ChargeTypeCode"),
-            chargeTypeText = element.getFirstElementTextOrNull("ChargeTypeText"),
-            chargeBaseAmount = element.getFirstElementTextOrNull("ChargeBaseAmount")?.let { parseBigDecimal(it) },
-            chargePercent = element.getFirstElementTextOrNull("ChargePercent")?.let { parseBigDecimal(it) },
-            chargeAmount = element.getFirstElementTextOrNull("ChargeAmount")?.let { parseBigDecimal(it) },
-            chargeVatRatePercent = element.getFirstElementTextOrNull("ChargeVatRatePercent")?.let { parseBigDecimal(it) },
-            chargeVatAmount = element.getFirstElementTextOrNull("ChargeVatAmount")?.let { parseBigDecimal(it) }
+    private fun parseDeliveryPartyDetails(element: Element): DeliveryPartyDetails {
+        return DeliveryPartyDetails(
+            deliveryPartyIdentifier = getRequiredText(element, "DeliveryPartyIdentifier"),
+            deliveryOrganisationName = getTextList(element, "DeliveryOrganisationName"),
+            deliveryOrganisationDepartment = getTextList(element, "DeliveryOrganisationDepartment"),
+            deliveryCode = getOptionalText(element, "DeliveryCode"),
+            deliveryPostalAddressDetails = parseOptional(element, "DeliveryPostalAddressDetails") { parseDeliveryPostalAddressDetails(it) }
         )
     }
 
-    private fun parseRowTransactionDetails(element: Element): RowTransactionDetails {
-        return RowTransactionDetails(
-            rowTransactionDate = element.getFirstElementTextOrNull("RowTransactionDate")?.let { parseDate(it) },
-            rowTransactionAmount = element.getFirstElementTextOrNull("RowTransactionAmount")?.let { parseBigDecimal(it) },
-            rowTransactionVatAmount = element.getFirstElementTextOrNull("RowTransactionVatAmount")?.let { parseBigDecimal(it) }
+    private fun parseDeliveryPostalAddressDetails(element: Element): DeliveryPostalAddressDetails {
+        return DeliveryPostalAddressDetails(
+            deliveryStreetName = getTextList(element, "DeliveryStreetName"),
+            deliveryTownName = getOptionalText(element, "DeliveryTownName"),
+            deliveryPostCodeIdentifier = getOptionalText(element, "DeliveryPostCodeIdentifier"),
+            deliveryCountryCode = getOptionalText(element, "DeliveryCountryCode"),
+            deliveryCountryName = getOptionalText(element, "DeliveryCountryName"),
+            deliveryPostOfficeBoxIdentifier = getOptionalText(element, "DeliveryPostOfficeBoxIdentifier")
         )
     }
 
-    private fun parseOverDuePaymentDetails(element: Element): OverDuePaymentDetails {
-        return OverDuePaymentDetails(
-            originalInvoiceNumber = element.getFirstElementTextOrNull("OriginalInvoiceNumber"),
-            originalInvoiceDate = element.getFirstElementTextOrNull("OriginalInvoiceDate")?.let { parseDate(it) },
-            originalDueDate = element.getFirstElementTextOrNull("OriginalDueDate")?.let { parseDate(it) },
-            originalInvoiceTotalAmount = element.getFirstElementTextOrNull("OriginalInvoiceTotalAmount")?.let { parseBigDecimal(it) },
-            originalEpiRemittanceInfoIdentifier = element.getFirstElementTextOrNull("OriginalEpiRemittanceInfoIdentifier"),
-            originalEpiPaymentInstructionIdentifier = element.getFirstElementTextOrNull("OriginalEpiPaymentInstructionIdentifier"),
-            paidAmount = element.getFirstElementTextOrNull("PaidAmount")?.let { parseBigDecimal(it) },
-            paidVatExcludedAmount = element.getFirstElementTextOrNull("PaidVatExcludedAmount")?.let { parseBigDecimal(it) },
-            unPaidAmount = element.getFirstElementTextOrNull("UnPaidAmount")?.let { parseBigDecimal(it) },
-            unPaidVatExcludedAmount = element.getFirstElementTextOrNull("UnPaidVatExcludedAmount")?.let { parseBigDecimal(it) },
-            interestRate = element.getFirstElementTextOrNull("InterestRate")?.let { parseBigDecimal(it) },
-            interestPeriodStartDate = element.getFirstElementTextOrNull("InterestPeriodStartDate")?.let { parseDate(it) },
-            interestPeriodEndDate = element.getFirstElementTextOrNull("InterestPeriodEndDate")?.let { parseDate(it) },
-            interestDays = element.getFirstElementTextOrNull("InterestDays")?.toInt(),
-            interestChargePeriodText = element.getFirstElementTextOrNull("InterestChargePeriodText"),
-            interestChargeAmount = element.getFirstElementTextOrNull("InterestChargeAmount")?.let { parseBigDecimal(it) },
-            interestChargeVatAmount = element.getFirstElementTextOrNull("InterestChargeVatAmount")?.let { parseBigDecimal(it) }
+    private fun parseDeliveryCommunicationDetails(element: Element): DeliveryCommunicationDetails {
+        return DeliveryCommunicationDetails(
+            deliveryPhoneNumberIdentifier = getOptionalText(element, "DeliveryPhoneNumberIdentifier"),
+            deliveryFaxNumberIdentifier = getOptionalText(element, "DeliveryFaxNumberIdentifier"),
+            deliveryEmailaddressIdentifier = getOptionalText(element, "DeliveryEmailaddressIdentifier"),
+            deliveryWebaddressIdentifier = getOptionalText(element, "DeliveryWebaddressIdentifier")
         )
     }
 
-    private fun parseRowAgreementDetails(element: Element): RowAgreementDetails {
-        return RowAgreementDetails(
-            rowAgreementIdentifier = element.getFirstElementTextOrNull("RowAgreementIdentifier"),
-            rowAgreementDate = element.getFirstElementTextOrNull("RowAgreementDate")?.let { parseDate(it) },
-            rowAgreementType = element.getFirstElementTextOrNull("RowAgreementType"),
-            rowAgreementTypeCode = element.getFirstElementTextOrNull("RowAgreementTypeCode")
-        )
-    }
-
-    private fun parseRowDeliveryDetails(element: Element): RowDeliveryDetails {
-        return RowDeliveryDetails(
-            rowDeliveryDate = element.getFirstElementTextOrNull("RowDeliveryDate")?.let { parseDate(it) },
-            rowDeliveryPeriodDetails = element.getFirstElementOrNull("RowDeliveryPeriodDetails")?.let { parseDeliveryPeriodDetails(it) },
-            rowTerminalAddressText = element.getFirstElementTextOrNull("RowTerminalAddressText"),
-            rowWaybillIdentifier = element.getFirstElementTextOrNull("RowWaybillIdentifier"),
-            rowWaybillTypeCode = element.getFirstElementTextOrNull("RowWaybillTypeCode"),
-            rowClearanceIdentifier = element.getFirstElementTextOrNull("RowClearanceIdentifier"),
-            rowDeliveryNoteIdentifier = element.getFirstElementTextOrNull("RowDeliveryNoteIdentifier"),
-            rowPackageDetails = element.getFirstElementOrNull("RowPackageDetails")?.let { parsePackageDetails(it) }
-        )
-    }
-
-    private fun parseSubInvoiceRow(element: Element): SubInvoiceRow {
-        return SubInvoiceRow(
-            subArticleIdentifier = element.getFirstElementTextOrNull("SubArticleIdentifier"),
-            subArticleName = element.getFirstElementTextOrNull("SubArticleName"),
-            subArticleDescription = element.getElementsText("SubArticleDescription").takeIf { it.isNotEmpty() },
-            subEanCode = element.getFirstElementTextOrNull("SubEanCode"),
-            subQuantity = element.getFirstElementTextOrNull("SubQuantity")?.let { parseBigDecimal(it) },
-            subUnitCode = element.getFirstElementTextOrNull("SubUnitCode"),
-            subUnitPriceAmount = element.getFirstElementTextOrNull("SubUnitPriceAmount")?.let { parseBigDecimal(it) },
-            subUnitPriceVatIncludedAmount = element.getFirstElementTextOrNull("SubUnitPriceVatIncludedAmount")?.let { parseBigDecimal(it) },
-            subUnitPriceBaseQuantity = element.getFirstElementTextOrNull("SubUnitPriceBaseQuantity")?.let { parseBigDecimal(it) },
-            subRowPositionIdentifier = element.getFirstElementTextOrNull("SubRowPositionIdentifier"),
-            subRowDefinitionDetails = element.getElements("SubRowDefinitionDetails").map { parseRowDefinitionDetails(it) }.takeIf { it.isNotEmpty() },
-            subFreeText = element.getElementsText("SubFreeText").takeIf { it.isNotEmpty() },
-            subVatRatePercent = element.getFirstElementTextOrNull("SubVatRatePercent")?.let { parseBigDecimal(it) },
-            subVatCode = element.getFirstElementTextOrNull("SubVatCode"),
-            subVatAmount = element.getFirstElementTextOrNull("SubVatAmount")?.let { parseBigDecimal(it) },
-            subVatExcludedAmount = element.getFirstElementTextOrNull("SubVatExcludedAmount")?.let { parseBigDecimal(it) },
-            subAmount = element.getFirstElementTextOrNull("SubAmount")?.let { parseBigDecimal(it) },
-            subDiscountPercent = element.getFirstElementTextOrNull("SubDiscountPercent")?.let { parseBigDecimal(it) },
-            subDiscountAmount = element.getFirstElementTextOrNull("SubDiscountAmount")?.let { parseBigDecimal(it) }
-        )
-    }
-
-    private fun parseEpiDetails(element: Element): EpiDetails {
-        return EpiDetails(
-            epiIdentificationDetails = element.getFirstElement("EpiIdentificationDetails").let { ident ->
-                EpiIdentificationDetails(
-                    epiDate = parseDate(ident.getFirstElementText("EpiDate")),
-                    epiReference = ident.getFirstElementText("EpiReference"),
-                    epiUrl = ident.getFirstElementTextOrNull("EpiUrl")
+    private fun parseDeliveryDetails(element: Element): DeliveryDetails {
+        return DeliveryDetails(
+            deliveryDate = getOptionalDate(element, "DeliveryDate"),
+            deliveryPeriodDetails = parseOptional(element, "DeliveryPeriodDetails") {
+                DeliveryPeriodDetails(
+                    startDate = getRequiredDate(it, "StartDate"),
+                    endDate = getRequiredDate(it, "EndDate")
                 )
             },
-            epiPartyDetails = element.getFirstElement("EpiPartyDetails").let { party ->
-                EpiPartyDetails(
-                    epiBfiPartyDetails = party.getFirstElement("EpiBfiPartyDetails").let { bfi ->
-                        EpiBfiPartyDetails(
-                            epiBfiIdentifier = bfi.getFirstElementText("EpiBfiIdentifier"),
-                            epiBfiIdentifierType = bfi.getFirstElementTextOrNull("EpiBfiIdentifierType")
-                        )
-                    },
-                    epiBeneficiaryPartyDetails = party.getFirstElement("EpiBeneficiaryPartyDetails").let { beneficiary ->
-                        EpiBeneficiaryPartyDetails(
-                            epiNameAddressDetails = beneficiary.getFirstElementText("EpiNameAddressDetails"),
-                            epiBei = beneficiary.getFirstElementTextOrNull("EpiBei"),
-                            epiAccountID = beneficiary.getFirstElement("EpiAccountID").let { account ->
-                                EpiAccountID(
-                                    value = account.textContent,
-                                    identificationSchemeName = account.getAttribute("IdentificationSchemeName")
-                                )
-                            }
-                        )
-                    }
+            shipmentPartyDetails = parseOptional(element, "ShipmentPartyDetails") {
+                ShipmentPartyDetails(
+                    shipmentPartyIdentifier = getOptionalText(it, "ShipmentPartyIdentifier"),
+                    shipmentPartyName = getOptionalText(it, "ShipmentPartyName")
                 )
             },
-            epiPaymentInstructionDetails = element.getFirstElement("EpiPaymentInstructionDetails").let { payment ->
-                EpiPaymentInstructionDetails(
-                    epiRemittanceInfoIdentifier = payment.getFirstElementText("EpiRemittanceInfoIdentifier"),
-                    epiInstructedAmount = parseBigDecimal(payment.getFirstElementText("EpiInstructedAmount")),
-                    epiCharge = payment.getFirstElement("EpiCharge").getAttribute("ChargeOption"),
-                    epiDateOptionDate = parseDate(payment.getFirstElementText("EpiDateOptionDate")),
-                    epiPaymentMeansText = payment.getFirstElementTextOrNull("EpiPaymentMeansText"),
-                    epiPaymentMeansCode = payment.getFirstElementTextOrNull("EpiPaymentMeansCode")
+            deliveryMethodText = getOptionalText(element, "DeliveryMethodText"),
+            deliveryTermsText = getOptionalText(element, "DeliveryTermsText"),
+            deliveryTermsCode = getOptionalText(element, "DeliveryTermsCode"),
+            terminalAddressText = getOptionalText(element, "TerminalAddressText"),
+            waybillIdentifier = getOptionalText(element, "WaybillIdentifier"),
+            waybillTypeCode = getOptionalText(element, "WaybillTypeCode"),
+            clearanceIdentifier = getOptionalText(element, "ClearanceIdentifier"),
+            deliveryNoteIdentifier = getOptionalText(element, "DeliveryNoteIdentifier"),
+            modeOfTransportIdentifier = getOptionalText(element, "ModeOfTransportIdentifier"),
+            carrierName = getOptionalText(element, "CarrierName"),
+            vesselName = getOptionalText(element, "VesselName"),
+            locationIdentifier = getOptionalText(element, "LocationIdentifier"),
+            transportInformationDate = getOptionalDate(element, "TransportInformationDate"),
+            countryOfOrigin = getOptionalText(element, "CountryOfOrigin"),
+            countryOfDestinationName = getOptionalText(element, "CountryOfDestinationName"),
+            placeOfDischarge = getOptionalText(element, "PlaceOfDischarge"),
+            finalDestinationName = getOptionalText(element, "FinalDestinationName"),
+            manufacturerPartyDetails = parseOptional(element, "ManufacturerPartyDetails") {
+                ManufacturerPartyDetails(
+                    manufacturerIdentifier = getOptionalText(it, "ManufacturerIdentifier"),
+                    manufacturerName = getOptionalText(it, "ManufacturerName")
+                )
+            },
+            manufacturerArticleIdentifier = getOptionalText(element, "ManufacturerArticleIdentifier"),
+            manufacturerOrderIdentifier = getOptionalText(element, "ManufacturerOrderIdentifier"),
+            packageDetails = parseOptional(element, "PackageDetails") {
+                PackageDetails(
+                    packageLength = getOptionalBigDecimal(it, "PackageLength"),
+                    packageWidth = getOptionalBigDecimal(it, "PackageWidth"),
+                    packageHeight = getOptionalBigDecimal(it, "PackageHeight"),
+                    packageWeight = getOptionalBigDecimal(it, "PackageWeight"),
+                    packageNetWeight = getOptionalBigDecimal(it, "PackageNetWeight"),
+                    packageVolume = getOptionalBigDecimal(it, "PackageVolume")
                 )
             }
         )
     }
 
-    private fun parseVatSpecificationDetails(element: Element): VatSpecificationDetails {
-        return VatSpecificationDetails(
-            vatBaseAmount = parseBigDecimal(element.getFirstElementText("VatBaseAmount")),
-            vatRatePercent = parseBigDecimal(element.getFirstElementText("VatRatePercent")),
-            vatRateAmount = parseBigDecimal(element.getFirstElementText("VatRateAmount")),
-            vatCode = element.getFirstElementTextOrNull("VatCode"),
-            vatFreeText = element.getFirstElementTextOrNull("VatFreeText"),
-            vatFreeTextSubjectCode = element.getFirstElementTextOrNull("VatFreeTextSubjectCode")
+    private fun parseAnyPartyDetails(element: Element): AnyPartyDetails {
+        return AnyPartyDetails(
+            anyPartyText = getRequiredText(element, "AnyPartyText"),
+            anyPartyIdentifier = getOptionalText(element, "AnyPartyIdentifier"),
+            anyPartyOrganisationName = getTextList(element, "AnyPartyOrganisationName"),
+            anyPartyOrganisationDepartment = getTextList(element, "AnyPartyOrganisationDepartment"),
+            anyPartyCode = getOptionalText(element, "AnyPartyCode"),
+            anyPartyPostalAddressDetails = parseOptional(element, "AnyPartyPostalAddressDetails") {
+                AnyPartyPostalAddressDetails(
+                    anyPartyStreetName = getTextList(it, "AnyPartyStreetName"),
+                    anyPartyTownName = getOptionalText(it, "AnyPartyTownName"),
+                    anyPartyPostCodeIdentifier = getOptionalText(it, "AnyPartyPostCodeIdentifier"),
+                    anyPartyCountryCode = getOptionalText(it, "AnyPartyCountryCode"),
+                    anyPartyCountryName = getOptionalText(it, "AnyPartyCountryName")
+                )
+            }
+        )
+    }
+
+    private fun parseInvoiceDetails(element: Element): InvoiceDetails {
+        return InvoiceDetails(
+            invoiceTypeCode = getRequiredText(element, "InvoiceTypeCode"),
+            invoiceTypeCodeUN = getOptionalText(element, "InvoiceTypeCodeUN"),
+            invoiceTypeText = getRequiredText(element, "InvoiceTypeText"),
+            invoiceClassification = getOptionalText(element, "InvoiceClassification"),
+            originCode = getRequiredText(element, "OriginCode"),
+            originText = getOptionalText(element, "OriginText"),
+            invoicedObjectID = getOptionalText(element, "InvoicedObjectID"),
+            invoiceNumber = getRequiredText(element, "InvoiceNumber"),
+            invoiceDate = getRequiredDate(element, "InvoiceDate"),
+            originalInvoiceNumber = getOptionalText(element, "OriginalInvoiceNumber"),
+            originalInvoiceDate = getOptionalDate(element, "OriginalInvoiceDate"),
+            originalInvoiceReference = parseList(element, "OriginalInvoiceReference") {
+                OriginalInvoiceReference(
+                    invoiceNumber = getOptionalText(it, "InvoiceNumber"),
+                    invoiceDate = getOptionalDate(it, "InvoiceDate")
+                )
+            },
+            invoicingPeriodStartDate = getOptionalDate(element, "InvoicingPeriodStartDate"),
+            invoicingPeriodEndDate = getOptionalDate(element, "InvoicingPeriodEndDate"),
+            sellerReferenceIdentifier = getOptionalText(element, "SellerReferenceIdentifier"),
+            sellerReferenceIdentifierUrlText = getOptionalText(element, "SellerReferenceIdentifierUrlText"),
+            buyersSellerIdentifier = getOptionalText(element, "BuyersSellerIdentifier"),
+            sellersBuyerIdentifier = getOptionalText(element, "SellersBuyerIdentifier"),
+            orderIdentifier = getOptionalText(element, "OrderIdentifier"),
+            orderIdentifierUrlText = getOptionalText(element, "OrderIdentifierUrlText"),
+            orderDate = getOptionalDate(element, "OrderDate"),
+            ordererName = getOptionalText(element, "OrdererName"),
+            salesPersonName = getOptionalText(element, "SalesPersonName"),
+            orderConfirmationIdentifier = getOptionalText(element, "OrderConfirmationIdentifier"),
+            orderConfirmationDate = getOptionalDate(element, "OrderConfirmationDate"),
+            agreementIdentifier = getOptionalText(element, "AgreementIdentifier"),
+            agreementIdentifierUrlText = getOptionalText(element, "AgreementIdentifierUrlText"),
+            agreementTypeText = getOptionalText(element, "AgreementTypeText"),
+            agreementTypeCode = getOptionalText(element, "AgreementTypeCode"),
+            agreementDate = getOptionalDate(element, "AgreementDate"),
+            notificationIdentifier = getOptionalText(element, "NotificationIdentifier"),
+            notificationDate = getOptionalDate(element, "NotificationDate"),
+            registrationNumberIdentifier = getOptionalText(element, "RegistrationNumberIdentifier"),
+            controllerIdentifier = getOptionalText(element, "ControllerIdentifier"),
+            controllerName = getOptionalText(element, "ControllerName"),
+            controlDate = getOptionalDate(element, "ControlDate"),
+            buyerReferenceIdentifier = getOptionalText(element, "BuyerReferenceIdentifier"),
+            projectReferenceIdentifier = getOptionalText(element, "ProjectReferenceIdentifier"),
+            definitionDetails = parseList(element, "DefinitionDetails") {
+                val headerElement = getElement(it, "DefinitionHeaderText")!!
+                DefinitionDetails(
+                    definitionHeaderText = headerElement.textContent.trim(),
+                    definitionCode = headerElement.getAttribute("DefinitionCode"),
+                    definitionValue = getOptionalText(it, "DefinitionValue")
+                )
+            },
+            rowsTotalVatExcludedAmount = getOptionalAmount(element, "RowsTotalVatExcludedAmount"),
+            discountsTotalVatExcludedAmount = getOptionalAmount(element, "DiscountsTotalVatExcludedAmount"),
+            chargesTotalVatExcludedAmount = getOptionalAmount(element, "ChargesTotalVatExcludedAmount"),
+            invoiceTotalVatExcludedAmount = getOptionalAmount(element, "InvoiceTotalVatExcludedAmount"),
+            invoiceTotalVatAmount = getOptionalAmount(element, "InvoiceTotalVatAmount"),
+            invoiceTotalVatAccountingAmount = getOptionalAmount(element, "InvoiceTotalVatAccountingAmount"),
+            invoiceTotalVatIncludedAmount = getRequiredAmount(element, "InvoiceTotalVatIncludedAmount"),
+            invoiceTotalRoundoffAmount = getOptionalAmount(element, "InvoiceTotalRoundoffAmount"),
+            invoicePaidAmount = getOptionalAmount(element, "InvoicePaidAmount"),
+            exchangeRate = getOptionalBigDecimal(element, "ExchangeRate"),
+            otherCurrencyAmountVatExcludedAmount = getOptionalAmount(element, "OtherCurrencyAmountVatExcludedAmount"),
+            otherCurrencyAmountVatIncludedAmount = getOptionalAmount(element, "OtherCurrencyAmountVatIncludedAmount"),
+            creditLimitAmount = getOptionalAmount(element, "CreditLimitAmount"),
+            creditInterestPercent = getOptionalBigDecimal(element, "CreditInterestPercent"),
+            operationLimitAmount = getOptionalAmount(element, "OperationLimitAmount"),
+            monthlyAmount = getOptionalAmount(element, "MonthlyAmount"),
+            shortProposedAccountIdentifier = getOptionalText(element, "ShortProposedAccountIdentifier"),
+            normalProposedAccountIdentifier = getOptionalText(element, "NormalProposedAccountIdentifier"),
+            proposedAccountText = getOptionalText(element, "ProposedAccountText"),
+            accountDimensionText = getOptionalText(element, "AccountDimensionText"),
+            sellerAccountText = getOptionalText(element, "SellerAccountText"),
+            vatPoint = getOptionalDate(element, "VatPoint"),
+            vatSpecificationDetails = parseList(element, "VatSpecificationDetails") {
+                VatSpecificationDetails(
+                    vatBaseAmount = getRequiredAmount(it, "VatBaseAmount"),
+                    vatRatePercent = getRequiredBigDecimal(it, "VatRatePercent"),
+                    vatRateAmount = getRequiredAmount(it, "VatRateAmount"),
+                    vatFreeText = getOptionalText(it, "VatFreeText"),
+                    vatCode = getOptionalText(it, "VatCode")
+                )
+            },
+            invoiceFreeText = getTextList(element, "InvoiceFreeText"),
+            invoiceVatFreeText = getOptionalText(element, "InvoiceVatFreeText"),
+            paymentTermsDetails = parseList(element, "PaymentTermsDetails") { parsePaymentTermsDetails(it) },
+            discountDetails = parseList(element, "DiscountDetails") { parseDiscountDetails(it) },
+            chargeDetails = parseList(element, "ChargeDetails") { parseChargeDetails(it) },
+            tenderReference = getOptionalText(element, "TenderReference")
         )
     }
 
     private fun parsePaymentTermsDetails(element: Element): PaymentTermsDetails {
         return PaymentTermsDetails(
-            paymentTermsFreeText = element.getFirstElementTextOrNull("PaymentTermsFreeText"),
-            invoiceDueDate = element.getFirstElementTextOrNull("InvoiceDueDate")?.let { parseDate(it) },
-            cashDiscountDate = element.getFirstElementTextOrNull("CashDiscountDate")?.let { parseDate(it) },
-            cashDiscountBaseAmount = element.getFirstElementTextOrNull("CashDiscountBaseAmount")?.let { parseBigDecimal(it) },
-            cashDiscountPercent = element.getFirstElementTextOrNull("CashDiscountPercent")?.let { parseBigDecimal(it) },
-            cashDiscountAmount = element.getFirstElementTextOrNull("CashDiscountAmount")?.let { parseBigDecimal(it) },
-            cashDiscountVatDetails = element.getElements("CashDiscountVatDetails").map { parseCashDiscountVatDetails(it) }.takeIf { it.isNotEmpty() },
-            paymentOverDueFineDetails = element.getFirstElementOrNull("PaymentOverDueFineDetails")?.let { parsePaymentOverDueFineDetails(it) }
-        )
-    }
-
-    private fun parseCashDiscountVatDetails(element: Element): CashDiscountVatDetails {
-        return CashDiscountVatDetails(
-            cashDiscountVatPercent = element.getFirstElementTextOrNull("CashDiscountVatPercent")?.let { parseBigDecimal(it) },
-            cashDiscountVatAmount = element.getFirstElementTextOrNull("CashDiscountVatAmount")?.let { parseBigDecimal(it) }
-        )
-    }
-
-    private fun parsePaymentOverDueFineDetails(element: Element): PaymentOverDueFineDetails {
-        return PaymentOverDueFineDetails(
-            paymentOverDueFineFreeText = element.getFirstElementTextOrNull("PaymentOverDueFineFreeText"),
-            paymentOverDueFinePercent = element.getFirstElementTextOrNull("PaymentOverDueFinePercent")?.let { parseBigDecimal(it) }
+            paymentTermsFreeText = getOptionalText(element, "PaymentTermsFreeText"),
+            invoiceDueDate = getOptionalDate(element, "InvoiceDueDate"),
+            cashDiscountDate = getOptionalDate(element, "CashDiscountDate"),
+            cashDiscountBaseAmount = getOptionalAmount(element, "CashDiscountBaseAmount"),
+            cashDiscountPercent = getOptionalBigDecimal(element, "CashDiscountPercent"),
+            cashDiscountAmount = getOptionalAmount(element, "CashDiscountAmount"),
+            cashDiscountVatAmount = getOptionalAmount(element, "CashDiscountVatAmount"),
+            cashDiscountIncludingVatAmount = getOptionalAmount(element, "CashDiscountIncludingVatAmount"),
+            paymentOverDueFineDetails = parseList(element, "PaymentOverDueFineDetails") {
+                PaymentOverDueFineDetails(
+                    paymentOverDueFineFreeText = getOptionalText(it, "PaymentOverDueFineFreeText"),
+                    paymentOverDueFinePercent = getOptionalBigDecimal(it, "PaymentOverDueFinePercent"),
+                    paymentOverDueFineAmount = getOptionalAmount(it, "PaymentOverDueFineAmount")
+                )
+            }
         )
     }
 
     private fun parseDiscountDetails(element: Element): DiscountDetails {
         return DiscountDetails(
-            freeText = element.getFirstElementTextOrNull("FreeText"),
-            amount = element.getFirstElementTextOrNull("Amount")?.let { parseBigDecimal(it) },
-            baseAmount = element.getFirstElementTextOrNull("BaseAmount")?.let { parseBigDecimal(it) },
-            percent = element.getFirstElementTextOrNull("Percent")?.let { parseBigDecimal(it) },
-            vatDetails = element.getElements("DiscountVatDetails").map { parseDiscountVatDetails(it) }.takeIf { it.isNotEmpty() }
+            freeText = getOptionalText(element, "FreeText"),
+            baseAmount = getOptionalAmount(element, "BaseAmount"),
+            percent = getOptionalBigDecimal(element, "Percent"),
+            amount = getOptionalAmount(element, "Amount"),
+            vatPercent = getOptionalBigDecimal(element, "VatPercent"),
+            vatAmount = getOptionalAmount(element, "VatAmount"),
+            amountIncludingVat = getOptionalAmount(element, "AmountIncludingVat")
         )
     }
 
-    private fun parseDiscountVatDetails(element: Element): DiscountVatDetails {
-        return DiscountVatDetails(
-            discountVatPercent = element.getFirstElementTextOrNull("DiscountVatPercent")?.let { parseBigDecimal(it) },
-            discountVatAmount = element.getFirstElementTextOrNull("DiscountVatAmount")?.let { parseBigDecimal(it) }
+    private fun parseChargeDetails(element: Element): ChargeDetails {
+        return ChargeDetails(
+            freeText = getOptionalText(element, "FreeText"),
+            baseAmount = getOptionalAmount(element, "BaseAmount"),
+            percent = getOptionalBigDecimal(element, "Percent"),
+            amount = getOptionalAmount(element, "Amount"),
+            vatPercent = getOptionalBigDecimal(element, "VatPercent"),
+            vatAmount = getOptionalAmount(element, "VatAmount"),
+            amountIncludingVat = getOptionalAmount(element, "AmountIncludingVat")
+        )
+    }
+
+    private fun parsePaymentCardInfo(element: Element): PaymentCardInfo {
+        return PaymentCardInfo(
+            primaryAccountNumber = getRequiredText(element, "PrimaryAccountNumber"),
+            cardHolderName = getOptionalText(element, "CardHolderName")
+        )
+    }
+
+    private fun parseDirectDebitInfo(element: Element): DirectDebitInfo {
+        return DirectDebitInfo(
+            directDebitServiceReference = getRequiredText(element, "DirectDebitServiceReference"),
+            directDebitDate = getRequiredDate(element, "DirectDebitDate")
+        )
+    }
+
+    private fun parsePaymentStatusDetails(element: Element): PaymentStatusDetails {
+        return PaymentStatusDetails(
+            paymentStatusCode = getRequiredText(element, "PaymentStatusCode")
+        )
+    }
+
+    private fun parsePartialPaymentDetails(element: Element): PartialPaymentDetails {
+        return PartialPaymentDetails(
+            paidAmount = getRequiredAmount(element, "PaidAmount"),
+            paidVatExcludedAmount = getOptionalAmount(element, "PaidVatExcludedAmount"),
+            unPaidAmount = getOptionalAmount(element, "UnPaidAmount"),
+            unPaidVatExcludedAmount = getOptionalAmount(element, "UnPaidVatExcludedAmount"),
+            interestPercent = getOptionalBigDecimal(element, "InterestPercent"),
+            invoiceDueDate = getOptionalDate(element, "InvoiceDueDate"),
+            paymentDate = getOptionalDate(element, "PaymentDate")
+        )
+    }
+
+    private fun parseFactoringAgreementDetails(element: Element): FactoringAgreementDetails {
+        return FactoringAgreementDetails(
+            factoringAgreementIdentifier = getRequiredText(element, "FactoringAgreementIdentifier"),
+            transmitterPartyIdentifier = getOptionalText(element, "TransmitterPartyIdentifier"),
+            transmitterContactPersonName = getOptionalText(element, "TransmitterContactPersonName"),
+            transmitterContactPersonFunction = getOptionalText(element, "TransmitterContactPersonFunction"),
+            transmitterContactPersonDepartment = getOptionalText(element, "TransmitterContactPersonDepartment"),
+            factoringFreeText = getOptionalText(element, "FactoringFreeText"),
+            factoringTypeCode = getOptionalText(element, "FactoringTypeCode"),
+            factoringTypeText = getOptionalText(element, "FactoringTypeText")
+        )
+    }
+
+    // Parser for InvoiceRow - simplified version
+    private fun parseInvoiceRow(element: Element): InvoiceRow {
+        return InvoiceRow(
+            articleIdentifier = getOptionalText(element, "ArticleIdentifier"),
+            articleGroupIdentifier = getOptionalText(element, "ArticleGroupIdentifier"),
+            articleName = getRequiredText(element, "ArticleName"),
+            articleDescription = getTextList(element, "ArticleDescription"),
+            deliveredQuantity = getRequiredBigDecimal(element, "DeliveredQuantity"),
+            unitPriceAmount = getRequiredAmount(element, "UnitPriceAmount"),
+            rowVatRatePercent = getRequiredBigDecimal(element, "RowVatRatePercent"),
+            rowVatAmount = getRequiredAmount(element, "RowVatAmount"),
+            rowVatExcludedAmount = getRequiredAmount(element, "RowVatExcludedAmount"),
+            rowAmount = getRequiredAmount(element, "RowAmount"),
+            // Add other fields as needed...
+            rowFreeText = getTextList(element, "RowFreeText")
+        )
+    }
+
+    private fun parseSpecificationDetails(element: Element): SpecificationDetails {
+        return SpecificationDetails(
+            specificationFreeText = getOptionalText(element, "SpecificationFreeText"),
+            specificationAmount = getOptionalAmount(element, "SpecificationAmount")
+        )
+    }
+
+    private fun parseEpiDetails(element: Element): EpiDetails {
+        return EpiDetails(
+            epiIdentificationDetails = parseRequired(element, "EpiIdentificationDetails") {
+                EpiIdentificationDetails(
+                    epiDate = getRequiredDate(it, "EpiDate"),
+                    epiReference = getRequiredText(it, "EpiReference"),
+                    epiUrl = getOptionalText(it, "EpiUrl")
+                )
+            },
+            epiPartyDetails = parseRequired(element, "EpiPartyDetails") {
+                EpiPartyDetails(
+                    epiBfiPartyDetails = parseRequired(it, "EpiBfiPartyDetails") {
+                        EpiBfiPartyDetails(
+                            epiBfiIdentifier = getRequiredText(it, "EpiBfiIdentifier")
+                        )
+                    },
+                    epiBeneficiaryPartyDetails = parseRequired(it, "EpiBeneficiaryPartyDetails") {
+                        val accountIdElement = getElement(it, "EpiAccountID")!!
+                        EpiBeneficiaryPartyDetails(
+                            epiNameAddressDetails = getRequiredText(it, "EpiNameAddressDetails"),
+                            epiAccountID = EpiAccountID(
+                                value = accountIdElement.textContent.trim(),
+                                identificationSchemeName = accountIdElement.getAttribute("IdentificationSchemeName")
+                            )
+                        )
+                    }
+                )
+            },
+            epiPaymentInstructionDetails = parseRequired(element, "EpiPaymentInstructionDetails") {
+                val chargeElement = getElement(it, "EpiCharge")!!
+                EpiPaymentInstructionDetails(
+                    epiRemittanceInfoIdentifier = getRequiredText(it, "EpiRemittanceInfoIdentifier"),
+                    epiInstructedAmount = getRequiredAmount(it, "EpiInstructedAmount"),
+                    epiCharge = chargeElement.getAttribute("ChargeOption"),
+                    epiDateOptionDate = getRequiredDate(it, "EpiDateOptionDate"),
+                    epiPaymentMeanCode = getOptionalText(it, "EpiPaymentMeanCode")
+                )
+            }
         )
     }
 
     private fun parseAttachmentMessageDetails(element: Element): AttachmentMessageDetails {
         return AttachmentMessageDetails(
-            attachmentMessageIdentifier = element.getFirstElementTextOrNull("AttachmentMessageIdentifier"),
-            attachmentMessageHeaderText = element.getFirstElementTextOrNull("AttachmentMessageHeaderText"),
-            attachmentMessageSubjectText = element.getFirstElementTextOrNull("AttachmentMessageSubjectText"),
-            attachmentMessageFreeText = element.getElementsText("AttachmentMessageFreeText").takeIf { it.isNotEmpty() },
-            attachmentMessageFilename = element.getFirstElementText("AttachmentMessageFilename"),
-            attachmentMessageCode = element.getFirstElementTextOrNull("AttachmentMessageCode"),
-            attachmentMessageDescription = element.getFirstElementTextOrNull("AttachmentMessageDescription"),
-            attachmentMessageCharacterSet = element.getFirstElementTextOrNull("AttachmentMessageCharacterSet"),
-            attachmentMessageAuthenticator = element.getFirstElementTextOrNull("AttachmentMessageAuthenticator"),
-            attachmentMessageProposedFilename = element.getFirstElementTextOrNull("AttachmentMessageProposedFilename"),
-            attachmentMessageVersionIdentifier = element.getFirstElementTextOrNull("AttachmentMessageVersionIdentifier"),
-            attachmentMessageDate = element.getFirstElementTextOrNull("AttachmentMessageDate")?.let { parseDate(it) }
+            attachmentMessageIdentifier = getOptionalText(element, "AttachmentMessageIdentifier"),
+            attachmentMessageHeaderText = getOptionalText(element, "AttachmentMessageHeaderText"),
+            attachmentMessageFilename = getOptionalText(element, "AttachmentMessageFilename"),
+            attachmentMessageContentText = getOptionalText(element, "AttachmentMessageContentText"),
+            attachmentMessageDetails = getOptionalText(element, "AttachmentMessageDetails"),
+            attachmentMessageProposedFilename = getOptionalText(element, "AttachmentMessageProposedFilename"),
+            attachmentMessageVersionIdentifier = getOptionalText(element, "AttachmentMessageVersionIdentifier"),
+            attachmentMessageDate = getOptionalDate(element, "AttachmentMessageDate")
         )
     }
 
-    private fun parseDate(text: String): LocalDate {
-        return LocalDate.parse(text, dateFormatter)
+    // Helper methods
+    private fun<T> parseRequired(parent: Element, tagName: String, parser: (Element) -> T): T {
+        val element = getElement(parent, tagName)
+            ?: throw IllegalArgumentException("Required element $tagName not found")
+        return parser(element)
     }
 
-    private fun parseBigDecimal(text: String): BigDecimal {
-        return BigDecimal(text)
+    private fun <T> parseOptional(parent: Element, tagName: String, parser: (Element) -> T): T? {
+        val element = getElement(parent, tagName) ?: return null
+        return parser(element)
     }
 
-    // Extension functions for easier XML navigation
-    private fun Element.getFirstElement(name: String): Element {
-        return getElementsByTagName(name).item(0) as Element
+    private fun <T> parseList(parent: Element, tagName: String, parser: (Element) -> T): List<T>? {
+        val elements = getElements(parent, tagName)
+        return if (elements.isEmpty()) null else elements.map(parser)
     }
 
-    private fun Element.getFirstElementOrNull(name: String): Element? {
-        val nodeList = getElementsByTagName(name)
+    private fun getElement(parent: Element, tagName: String): Element? {
+        val nodeList = parent.getElementsByTagName(tagName)
         return if (nodeList.length > 0) nodeList.item(0) as Element else null
     }
 
-    private fun Element.getFirstElementText(name: String): String {
-        return getFirstElement(name).textContent
+    private fun getElements(parent: Element, tagName: String): List<Element> {
+        val nodeList = parent.getElementsByTagName(tagName)
+        return (0 until nodeList.length).map { nodeList.item(it) as Element }
     }
 
-    private fun Element.getFirstElementTextOrNull(name: String): String? {
-        return getFirstElementOrNull(name)?.textContent
+    private fun getRequiredText(parent: Element, tagName: String): String {
+        return getElement(parent, tagName)?.textContent?.trim()
+            ?: throw IllegalArgumentException("Required element $tagName not found")
     }
 
-    private fun Element.getElements(name: String): List<Element> {
-        val nodeList = getElementsByTagName(name)
-        val result = mutableListOf<Element>()
-        for (i in 0 until nodeList.length) {
-            val node = nodeList.item(i)
-            if (node.nodeType == Node.ELEMENT_NODE && node.parentNode == this) {
-                result.add(node as Element)
-            }
-        }
-        return result
+    private fun getOptionalText(parent: Element, tagName: String): String? {
+        return getElement(parent, tagName)?.textContent?.trim()
     }
 
-    private fun Element.getElementsText(name: String): List<String> {
-        return getElements(name).map { it.textContent }
+    private fun getTextList(parent: Element, tagName: String): List<String>? {
+        val elements = getElements(parent, tagName)
+        return if (elements.isEmpty()) null else elements.map { it.textContent.trim() }
+    }
+
+    private fun getRequiredDate(parent: Element, tagName: String): LocalDate {
+        val text = getRequiredText(parent, tagName)
+        return LocalDate.parse(text, dateFormatter)
+    }
+
+    private fun getOptionalDate(parent: Element, tagName: String): LocalDate? {
+        val text = getOptionalText(parent, tagName) ?: return null
+        return LocalDate.parse(text, dateFormatter)
+    }
+
+    private fun getRequiredBigDecimal(parent: Element, tagName: String): BigDecimal {
+        val text = getRequiredText(parent, tagName).replace(",", ".")
+        return BigDecimal(text)
+    }
+
+    private fun getOptionalBigDecimal(parent: Element, tagName: String): BigDecimal? {
+        val text = getOptionalText(parent, tagName) ?: return null
+        return BigDecimal(text.replace(",", "."))
+    }
+
+    private fun getRequiredAmount(parent: Element, tagName: String): BigDecimal {
+        val text = getRequiredText(parent, tagName).replace(",", ".")
+        return BigDecimal(text)
+    }
+
+    private fun getOptionalAmount(parent: Element, tagName: String): BigDecimal? {
+        val text = getOptionalText(parent, tagName) ?: return null
+        return BigDecimal(text.replace(",", "."))
+    }
+
+    private fun parseDateTime(text: String): LocalDateTime {
+        return LocalDateTime.parse(text, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
     }
 }

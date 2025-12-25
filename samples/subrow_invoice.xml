@@ -61,7 +61,34 @@
       <InvoiceDueDate Format="CCYYMMDD">20240704</InvoiceDueDate>
     </PaymentTermsDetails>
   </InvoiceDetails>
-  <InvoiceRow/>
+  <InvoiceRow>
+    <SubInvoiceRow>
+      <SubIdentifier>SUB-001</SubIdentifier>
+      <SubRowPositionIdentifier>1.1</SubRowPositionIdentifier>
+      <SubArticleIdentifier>SUB-PROD-001</SubArticleIdentifier>
+      <SubArticleName>Sub Product A</SubArticleName>
+      <SubArticleDescription>First sub-product</SubArticleDescription>
+      <SubDeliveredQuantity QuantityUnitCode="pcs">2</SubDeliveredQuantity>
+      <SubUnitPriceAmount AmountCurrencyIdentifier="EUR">100,00</SubUnitPriceAmount>
+      <SubRowVatRatePercent>24,00</SubRowVatRatePercent>
+      <SubRowVatAmount AmountCurrencyIdentifier="EUR">48,00</SubRowVatAmount>
+      <SubRowVatExcludedAmount AmountCurrencyIdentifier="EUR">200,00</SubRowVatExcludedAmount>
+      <SubRowAmount AmountCurrencyIdentifier="EUR">248,00</SubRowAmount>
+    </SubInvoiceRow>
+    <SubInvoiceRow>
+      <SubIdentifier>SUB-002</SubIdentifier>
+      <SubRowPositionIdentifier>1.2</SubRowPositionIdentifier>
+      <SubArticleIdentifier>SUB-PROD-002</SubArticleIdentifier>
+      <SubArticleName>Sub Product B</SubArticleName>
+      <SubArticleDescription>Second sub-product</SubArticleDescription>
+      <SubDeliveredQuantity QuantityUnitCode="pcs">4</SubDeliveredQuantity>
+      <SubUnitPriceAmount AmountCurrencyIdentifier="EUR">200,00</SubUnitPriceAmount>
+      <SubRowVatRatePercent>24,00</SubRowVatRatePercent>
+      <SubRowVatAmount AmountCurrencyIdentifier="EUR">192,00</SubRowVatAmount>
+      <SubRowVatExcludedAmount AmountCurrencyIdentifier="EUR">800,00</SubRowVatExcludedAmount>
+      <SubRowAmount AmountCurrencyIdentifier="EUR">992,00</SubRowAmount>
+    </SubInvoiceRow>
+  </InvoiceRow>
   <EpiDetails>
     <EpiIdentificationDetails>
       <EpiDate Format="CCYYMMDD">20240620</EpiDate>

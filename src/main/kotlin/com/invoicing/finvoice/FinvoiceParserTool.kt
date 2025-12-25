@@ -104,38 +104,88 @@ private fun printFinvoice(finvoice: Finvoice) {
         val continuation = if (isLast) "      " else "   │  "
 
         println("$prefix Row ${index + 1}")
-        row.articleName?.let {
-            println("$continuation ├─ Article Name: $it")
-        }
-        row.articleIdentifier?.let {
-            println("$continuation ├─ Article ID: $it")
-        }
-        row.articleDescription?.let {
-            println("$continuation ├─ Description: $it")
-        }
-        row.deliveredQuantity?.let { quantities ->
-            val qtyStr = quantities.joinToString(", ") { q ->
-                "${q.amount}${q.quantityType?.let { " ($it)" } ?: ""}"
+
+        // Check if this row has SubInvoiceRows (XSD choice element)
+        if (!row.subInvoiceRow.isNullOrEmpty()) {
+            println("$continuation ├─ Contains ${row.subInvoiceRow.size} SubInvoiceRow(s):")
+            row.subInvoiceRow.forEachIndexed { subIndex, subRow ->
+                val isLastSub = subIndex == row.subInvoiceRow.size - 1
+                val subPrefix = if (isLastSub) "$continuation    └─" else "$continuation    ├─"
+                val subContinuation = if (isLastSub) "$continuation       " else "$continuation    │  "
+
+                println("$subPrefix SubRow ${subIndex + 1}")
+                subRow.subIdentifier?.let {
+                    println("$subContinuation ├─ Identifier: $it")
+                }
+                subRow.subRowPositionIdentifier?.let {
+                    println("$subContinuation ├─ Position: $it")
+                }
+                subRow.subArticleName?.let {
+                    println("$subContinuation ├─ Article Name: $it")
+                }
+                subRow.subArticleIdentifier?.let {
+                    println("$subContinuation ├─ Article ID: $it")
+                }
+                subRow.subArticleDescription?.let {
+                    println("$subContinuation ├─ Description: $it")
+                }
+                subRow.subDeliveredQuantity?.let { quantities ->
+                    val qtyStr = quantities.joinToString(", ") { q ->
+                        "${q.amount}${q.quantityType?.let { " ($it)" } ?: ""}"
+                    }
+                    println("$subContinuation ├─ Delivered Quantity: $qtyStr")
+                }
+                subRow.subUnitPriceAmount?.let {
+                    println("$subContinuation ├─ Unit Price: $it")
+                }
+                subRow.subRowVatRatePercent?.let {
+                    println("$subContinuation ├─ VAT Rate: ${it}%")
+                }
+                subRow.subRowVatAmount?.let {
+                    println("$subContinuation ├─ VAT Amount: $it")
+                }
+                subRow.subRowVatExcludedAmount?.let {
+                    println("$subContinuation ├─ VAT Excluded Amount: $it")
+                }
+                subRow.subRowAmount?.let {
+                    println("$subContinuation └─ Row Amount: $it")
+                }
             }
-            println("$continuation ├─ Delivered Quantity: $qtyStr")
-        }
-        row.unitPriceAmount?.let {
-            println("$continuation ├─ Unit Price: $it")
-        }
-        row.rowDiscountPercent?.let {
-            println("$continuation ├─ Discount: ${it}%")
-        }
-        row.rowVatRatePercent?.let {
-            println("$continuation ├─ VAT Rate: ${it}%")
-        }
-        row.rowVatAmount?.let {
-            println("$continuation ├─ VAT Amount: $it")
-        }
-        row.rowVatExcludedAmount?.let {
-            println("$continuation ├─ VAT Excluded Amount: $it")
-        }
-        row.rowAmount?.let {
-            println("$continuation └─ Row Amount: $it")
+        } else {
+            // Standard InvoiceRowGroup fields
+            row.articleName?.let {
+                println("$continuation ├─ Article Name: $it")
+            }
+            row.articleIdentifier?.let {
+                println("$continuation ├─ Article ID: $it")
+            }
+            row.articleDescription?.let {
+                println("$continuation ├─ Description: $it")
+            }
+            row.deliveredQuantity?.let { quantities ->
+                val qtyStr = quantities.joinToString(", ") { q ->
+                    "${q.amount}${q.quantityType?.let { " ($it)" } ?: ""}"
+                }
+                println("$continuation ├─ Delivered Quantity: $qtyStr")
+            }
+            row.unitPriceAmount?.let {
+                println("$continuation ├─ Unit Price: $it")
+            }
+            row.rowDiscountPercent?.let {
+                println("$continuation ├─ Discount: ${it}%")
+            }
+            row.rowVatRatePercent?.let {
+                println("$continuation ├─ VAT Rate: ${it}%")
+            }
+            row.rowVatAmount?.let {
+                println("$continuation ├─ VAT Amount: $it")
+            }
+            row.rowVatExcludedAmount?.let {
+                println("$continuation ├─ VAT Excluded Amount: $it")
+            }
+            row.rowAmount?.let {
+                println("$continuation └─ Row Amount: $it")
+            }
         }
         if (!isLast) {
             println("   │")

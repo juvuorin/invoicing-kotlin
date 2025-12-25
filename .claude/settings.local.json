@@ -43,7 +43,9 @@
       "Bash(powershell -Command \"Get-Content ''samples\\complex_invoice.xml'' | Select-String ''EpiRemittance''\")",
       "Bash(powershell -Command:*)",
       "Bash(./gradlew.bat test:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(./gradlew.bat run:*)",
+      "Bash(./gradlew.bat:*)"
     ]
   }
 }

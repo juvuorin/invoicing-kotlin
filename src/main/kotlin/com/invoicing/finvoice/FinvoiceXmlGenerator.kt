@@ -1288,16 +1288,26 @@ class FinvoiceXmlGenerator {
 
     // Continue with InvoiceRow in next part...
     private fun addInvoiceRow(doc: Document, parent: Element, row: InvoiceRow, currency: String) {
-        // Use type-safe builder to enforce XSD ordering
-        InvoiceRowXmlBuilder(doc, parent, row, currency)
-            .addArticleIdentifiers()
-            .addQuantities()
-            .addPricing()
-            .addReferences()
-            .addDeliveryAndParties()
-            .addAccountingInfo()
-            .addPricingAndVat()
-            .build()
+        // XSD defines InvoiceRowType as a choice: either InvoiceRowGroup fields OR SubInvoiceRow elements
+        if (!row.subInvoiceRow.isNullOrEmpty()) {
+            // Generate SubInvoiceRow variant
+            val element = doc.createElement("InvoiceRow")
+            parent.appendChild(element)
+            row.subInvoiceRow.forEach { subRow ->
+                addSubInvoiceRow(doc, element, subRow, currency)
+            }
+        } else {
+            // Generate InvoiceRowGroup variant - use type-safe builder to enforce XSD ordering
+            InvoiceRowXmlBuilder(doc, parent, row, currency)
+                .addArticleIdentifiers()
+                .addQuantities()
+                .addPricing()
+                .addReferences()
+                .addDeliveryAndParties()
+                .addAccountingInfo()
+                .addPricingAndVat()
+                .build()
+        }
     }
 
     private fun addRowDefinitionDetails(doc: Document, parent: Element, details: RowDefinitionDetails) {
@@ -1458,41 +1468,65 @@ class FinvoiceXmlGenerator {
         val element = doc.createElement("SubInvoiceRow")
         parent.appendChild(element)
 
+        // XSD order: SubIdentifier, SubRowPositionIdentifier, SubInvoicedObjectID, SubArticleIdentifier...
+        row.subIdentifier?.let {
+            addElement(doc, element, "SubIdentifier", it)
+        }
+        row.subRowPositionIdentifier?.let {
+            addElement(doc, element, "SubRowPositionIdentifier", it)
+        }
+        // SubInvoicedObjectID would go here if needed
         row.subArticleIdentifier?.let {
             addElement(doc, element, "SubArticleIdentifier", it)
         }
+        // SubArticleGroupIdentifier would go here if needed
         row.subArticleName?.let {
             addElement(doc, element, "SubArticleName", it)
         }
         row.subArticleDescription?.let {
             addElement(doc, element, "SubArticleDescription", it)
         }
-        row.subDeliveredQuantity?.forEach { quantity ->
-            addQuantityElement(doc, element, "SubDeliveredQuantity", quantity)
-        }
-        row.subUnitPriceAmount?.let {
-            addAmountElement(doc, element, "SubUnitPriceAmount", it.toPlainString(), currency)
-        }
-        row.subRowIdentifier?.let {
-            addElement(doc, element, "SubRowIdentifier", it)
-        }
-        row.subRowPositionIdentifier?.let {
-            addElement(doc, element, "SubRowPositionIdentifier", it)
-        }
+        // SubArticleInfoUrlText, SubBuyerArticleIdentifier, SubEanCode... would go here
         row.subRowDefinitionDetails?.forEach {
             addSubRowDefinitionDetails(doc, element, it)
         }
+        // SubOfferedQuantity would go here
+        row.subDeliveredQuantity?.forEach { quantity ->
+            addQuantityElement(doc, element, "SubDeliveredQuantity", quantity)
+        }
+        // SubOrderedQuantity, SubConfirmedQuantity, SubPostDeliveredQuantity, SubInvoicedQuantity,
+        // SubCreditRequestedQuantity, SubReturnedQuantity, SubStartDate, SubEndDate would go here
+        row.subUnitPriceAmount?.let {
+            addAmountElement(doc, element, "SubUnitPriceAmount", it.toPlainString(), currency)
+        }
+        // SubUnitPriceDiscountAmount, SubUnitPriceNetAmount, SubUnitPriceVatIncludedAmount, SubUnitPriceBaseQuantity would go here
+        row.subRowIdentifier?.let {
+            addElement(doc, element, "SubRowIdentifier", it)
+        }
+        // SubRowIdentifierUrlText, SubRowIdentifierDate, SubRowOrdererName, SubRowSalesPersonName,
+        // SubRowOrderConfirmationIdentifier, SubRowOrderConfirmationDate... would go here
         row.subRowDeliveryDate?.let {
             addDateElement(doc, element, "SubRowDeliveryDate", it)
         }
+        // SubRowQuotationIdentifier... SubRowProjectReferenceIdentifier would go here
+        // SubRowOverDuePaymentDetails, SubRowAnyPartyDetails would go here
+        row.subRowDeliveryDetails?.let {
+            addSubRowDeliveryDetails(doc, element, it)
+        }
+        // SubRowShortProposedAccountIdentifier... SubRowSellerAccountText would go here
+        row.subRowFreeText?.forEach {
+            addElement(doc, element, "SubRowFreeText", it)
+        }
+        // SubRowUsedQuantity... SubRowAveragePriceAmount would go here
+        // SubRowDiscountPercent... SubRowDiscountTypeText, SubRowProgressiveDiscountDetails, SubRowChargeDetails would go here
         row.subRowVatRatePercent?.let {
             addPercentageElement(doc, element, "SubRowVatRatePercent", it.toPlainString())
         }
-        row.subRowVatAmount?.let {
-            addAmountElement(doc, element, "SubRowVatAmount", it.toPlainString(), currency)
-        }
         row.subRowVatCode?.let {
             addElement(doc, element, "SubRowVatCode", it)
+        }
+        row.subRowVatAmount?.let {
+            addAmountElement(doc, element, "SubRowVatAmount", it.toPlainString(), currency)
         }
         row.subRowVatExcludedAmount?.let {
             addAmountElement(doc, element, "SubRowVatExcludedAmount", it.toPlainString(), currency)
@@ -1500,12 +1534,7 @@ class FinvoiceXmlGenerator {
         row.subRowAmount?.let {
             addAmountElement(doc, element, "SubRowAmount", it.toPlainString(), currency)
         }
-        row.subRowDeliveryDetails?.let {
-            addSubRowDeliveryDetails(doc, element, it)
-        }
-        row.subRowFreeText?.forEach {
-            addElement(doc, element, "SubRowFreeText", it)
-        }
+        // SubRowTransactionDetails would go here
     }
 
     private fun addSubRowDefinitionDetails(doc: Document, parent: Element, details: SubRowDefinitionDetails) {

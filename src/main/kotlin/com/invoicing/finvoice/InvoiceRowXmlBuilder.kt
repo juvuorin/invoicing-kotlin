@@ -404,23 +404,11 @@ class InvoiceRowXmlBuilder(
             row.rowDiscountTypeText?.let {
                 addElement("RowDiscountTypeText", it)
             }
-            row.rowProgressiveDiscountDetails?.forEach {
-                // Add RowProgressiveDiscountDetails
+            row.rowProgressiveDiscountDetails?.forEach { detail ->
+                addRowProgressiveDiscountDetails(detail)
             }
-            row.rowChargePercent?.let {
-                addPercentageElement("RowChargePercent", it.toPlainString())
-            }
-            row.rowChargeAmount?.let {
-                addAmountElement("RowChargeAmount", it.toPlainString())
-            }
-            row.rowChargeBaseAmount?.let {
-                addAmountElement("RowChargeBaseAmount", it.toPlainString())
-            }
-            row.rowChargeTypeCode?.let {
-                addElement("RowChargeTypeCode", it)
-            }
-            row.rowChargeTypeText?.let {
-                addElement("RowChargeTypeText", it)
+            row.rowChargeDetails?.forEach { detail ->
+                addRowChargeDetails(detail)
             }
 
             // VAT and amounts (all optional per XSD)
@@ -496,7 +484,7 @@ class InvoiceRowXmlBuilder(
     private fun addQuantityElement(name: String, quantity: Quantity) {
         val elem = doc.createElement(name)
         quantity.quantityType?.let {
-            elem.setAttribute("QuantityType", it)
+            elem.setAttribute("QuantityUnitCode", it)
         }
         elem.textContent = quantity.amount.toPlainString()
         element.appendChild(elem)
@@ -507,11 +495,11 @@ class InvoiceRowXmlBuilder(
 
         val headerElem = doc.createElement("RowDefinitionHeaderText")
         headerElem.textContent = details.rowDefinitionHeaderText
+        // DefinitionCode is an attribute on RowDefinitionHeaderText, not a separate element
+        if (details.rowDefinitionCode.isNotEmpty()) {
+            headerElem.setAttribute("DefinitionCode", details.rowDefinitionCode)
+        }
         elem.appendChild(headerElem)
-
-        val codeElem = doc.createElement("RowDefinitionCode")
-        codeElem.textContent = details.rowDefinitionCode
-        elem.appendChild(codeElem)
 
         details.rowDefinitionValue?.let {
             val valueElem = doc.createElement("RowDefinitionValue")
@@ -563,6 +551,82 @@ class InvoiceRowXmlBuilder(
             dateElem.setAttribute("Format", "CCYYMMDD")
             dateElem.textContent = it.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"))
             elem.appendChild(dateElem)
+        }
+
+        element.appendChild(elem)
+    }
+
+    private fun addRowProgressiveDiscountDetails(details: RowProgressiveDiscountDetails) {
+        val elem = doc.createElement("RowProgressiveDiscountDetails")
+
+        details.rowDiscountPercent?.let {
+            val percentElem = doc.createElement("RowDiscountPercent")
+            percentElem.textContent = it.toPlainString().replace(".", ",")
+            elem.appendChild(percentElem)
+        }
+
+        details.rowDiscountAmount?.let {
+            val amountElem = doc.createElement("RowDiscountAmount")
+            amountElem.setAttribute("AmountCurrencyIdentifier", currency)
+            amountElem.textContent = it.toPlainString().replace(".", ",")
+            elem.appendChild(amountElem)
+        }
+
+        details.rowDiscountBaseAmount?.let {
+            val baseAmountElem = doc.createElement("RowDiscountBaseAmount")
+            baseAmountElem.setAttribute("AmountCurrencyIdentifier", currency)
+            baseAmountElem.textContent = it.toPlainString().replace(".", ",")
+            elem.appendChild(baseAmountElem)
+        }
+
+        details.rowDiscountTypeCode?.let {
+            val codeElem = doc.createElement("RowDiscountTypeCode")
+            codeElem.textContent = it
+            elem.appendChild(codeElem)
+        }
+
+        details.rowDiscountTypeText?.let {
+            val textElem = doc.createElement("RowDiscountTypeText")
+            textElem.textContent = it
+            elem.appendChild(textElem)
+        }
+
+        element.appendChild(elem)
+    }
+
+    private fun addRowChargeDetails(details: RowChargeDetails) {
+        val elem = doc.createElement("RowChargeDetails")
+
+        details.reasonText?.let {
+            val textElem = doc.createElement("ReasonText")
+            textElem.textContent = it
+            elem.appendChild(textElem)
+        }
+
+        details.reasonCode?.let {
+            val codeElem = doc.createElement("ReasonCode")
+            codeElem.textContent = it
+            elem.appendChild(codeElem)
+        }
+
+        details.percent?.let {
+            val percentElem = doc.createElement("Percent")
+            percentElem.textContent = it.toPlainString().replace(".", ",")
+            elem.appendChild(percentElem)
+        }
+
+        details.amount?.let {
+            val amountElem = doc.createElement("Amount")
+            amountElem.setAttribute("AmountCurrencyIdentifier", currency)
+            amountElem.textContent = it.toPlainString().replace(".", ",")
+            elem.appendChild(amountElem)
+        }
+
+        details.baseAmount?.let {
+            val baseAmountElem = doc.createElement("BaseAmount")
+            baseAmountElem.setAttribute("AmountCurrencyIdentifier", currency)
+            baseAmountElem.textContent = it.toPlainString().replace(".", ",")
+            elem.appendChild(baseAmountElem)
         }
 
         element.appendChild(elem)

@@ -23,7 +23,27 @@
       "Bash(cmd.exe /c \"grep -A 2 ArticleName samples\\*.xml\")",
       "Bash(./gradlew compileKotlin:*)",
       "Bash(./gradlew build:*)",
-      "Bash(cmd.exe /c:*)"
+      "Bash(cmd.exe /c:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(cmd /c \"gradlew.bat test --tests GenerateSampleFilesTest -q 2>&1\")",
+      "Bash(cmd /c \"gradlew.bat test --tests FinvoiceXsdValidationTest -q 2>&1\")",
+      "Bash(cmd /c \"gradlew.bat test 2>&1\")",
+      "Bash(cmd /c \"gradlew.bat test --info 2>&1 | findstr /i /c:test /c:passed /c:failed\")",
+      "Bash(cmd /c \"gradlew.bat test 2>&1 && echo TEST_SUCCESS\")",
+      "Bash(dir:*)",
+      "Bash(cmd /c \"dir samples\\*.xml 2>&1\")",
+      "Bash(cmd /c \"gradlew.bat test --tests \"\"FinvoiceXsdValidationTest.complex invoice XML should be valid against XSD\"\" --info 2>&1\")",
+      "Bash(cmd /c:*)",
+      "Bash(powershell -Command \"Get-Content ''src\\test\\kotlin\\com\\invoicing\\finvoice\\GenerateSampleFilesTest.kt'' | Select-Object -Skip 715 -First 15\")",
+      "Bash(powershell -Command \"Get-Content ''src\\main\\kotlin\\com\\invoicing\\finvoice\\FinvoiceModels.kt'' | Select-String ''epiRemittanceInfoIdentifier''\")",
+      "Bash(powershell -Command \"Get-Content ''src\\main\\kotlin\\com\\invoicing\\finvoice\\FinvoiceXmlGenerator.kt'' | Select-String ''epiRemittanceInfoIdentifier''\")",
+      "Bash(powershell -Command \"(Get-Content ''src\\main\\kotlin\\com\\invoicing\\finvoice\\FinvoiceXmlGenerator.kt'')[1556..1568]\")",
+      "Bash(powershell -Command \"(Get-Content ''src\\main\\kotlin\\com\\invoicing\\finvoice\\FinvoiceModels.kt'') | Select-String -Pattern ''class EpiPayment'' -Context 0,12\")",
+      "Bash(powershell -Command \"Get-Content ''samples\\complex_invoice.xml'' | Select-Object -Skip 175 -First 10\")",
+      "Bash(powershell -Command \"Get-Content ''samples\\complex_invoice.xml'' | Select-String ''EpiRemittance''\")",
+      "Bash(powershell -Command:*)",
+      "Bash(./gradlew.bat test:*)",
+      "Bash(cat:*)"
     ]
   }
 }

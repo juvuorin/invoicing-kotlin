@@ -1305,7 +1305,9 @@ class FinvoiceXmlGenerator {
         parent.appendChild(element)
 
         val headerElement = doc.createElement("RowDefinitionHeaderText")
-        headerElement.setAttribute("RowDefinitionCode", details.rowDefinitionCode)
+        if (details.rowDefinitionCode.isNotEmpty()) {
+            headerElement.setAttribute("DefinitionCode", details.rowDefinitionCode)
+        }
         headerElement.textContent = details.rowDefinitionHeaderText
         element.appendChild(headerElement)
 
@@ -1318,17 +1320,20 @@ class FinvoiceXmlGenerator {
         val element = doc.createElement("RowProgressiveDiscountDetails")
         parent.appendChild(element)
 
-        details.rowProgressiveDiscountBase?.let {
-            addElement(doc, element, "RowProgressiveDiscountBase", it.toPlainString())
+        details.rowDiscountPercent?.let {
+            addPercentageElement(doc, element, "RowDiscountPercent", it.toPlainString())
         }
-        details.rowProgressiveDiscountPercent?.let {
-            addPercentageElement(doc, element, "RowProgressiveDiscountPercent", it.toPlainString())
+        details.rowDiscountAmount?.let {
+            addAmountElement(doc, element, "RowDiscountAmount", it.toPlainString(), currency)
         }
-        details.rowProgressiveDiscountAmount?.let {
-            addAmountElement(doc, element, "RowProgressiveDiscountAmount", it.toPlainString(), currency)
+        details.rowDiscountBaseAmount?.let {
+            addAmountElement(doc, element, "RowDiscountBaseAmount", it.toPlainString(), currency)
         }
-        details.rowProgressiveDiscountBaseAmount?.let {
-            addAmountElement(doc, element, "RowProgressiveDiscountBaseAmount", it.toPlainString(), currency)
+        details.rowDiscountTypeCode?.let {
+            addElement(doc, element, "RowDiscountTypeCode", it)
+        }
+        details.rowDiscountTypeText?.let {
+            addElement(doc, element, "RowDiscountTypeText", it)
         }
     }
 
@@ -1456,17 +1461,18 @@ class FinvoiceXmlGenerator {
         row.subArticleIdentifier?.let {
             addElement(doc, element, "SubArticleIdentifier", it)
         }
-        addElement(doc, element, "SubArticleName", row.subArticleName)
-        row.subArticleDescription?.forEach {
-            addElement(doc, element, "SubArticleDescription", it)
+        row.subArticleName?.let {
+            addElement(doc, element, "SubArticleName", it)
         }
-        row.subUnitCode?.let {
-            addElement(doc, element, "SubUnitCode", it)
+        row.subArticleDescription?.let {
+            addElement(doc, element, "SubArticleDescription", it)
         }
         row.subDeliveredQuantity?.forEach { quantity ->
             addQuantityElement(doc, element, "SubDeliveredQuantity", quantity)
         }
-        addAmountElement(doc, element, "SubUnitPriceAmount", row.subUnitPriceAmount.toPlainString(), currency)
+        row.subUnitPriceAmount?.let {
+            addAmountElement(doc, element, "SubUnitPriceAmount", it.toPlainString(), currency)
+        }
         row.subRowIdentifier?.let {
             addElement(doc, element, "SubRowIdentifier", it)
         }
@@ -1479,13 +1485,21 @@ class FinvoiceXmlGenerator {
         row.subRowDeliveryDate?.let {
             addDateElement(doc, element, "SubRowDeliveryDate", it)
         }
-        addPercentageElement(doc, element, "SubRowVatRatePercent", row.subRowVatRatePercent.toPlainString())
-        addAmountElement(doc, element, "SubRowVatAmount", row.subRowVatAmount.toPlainString(), currency)
+        row.subRowVatRatePercent?.let {
+            addPercentageElement(doc, element, "SubRowVatRatePercent", it.toPlainString())
+        }
+        row.subRowVatAmount?.let {
+            addAmountElement(doc, element, "SubRowVatAmount", it.toPlainString(), currency)
+        }
         row.subRowVatCode?.let {
             addElement(doc, element, "SubRowVatCode", it)
         }
-        addAmountElement(doc, element, "SubRowVatExcludedAmount", row.subRowVatExcludedAmount.toPlainString(), currency)
-        addAmountElement(doc, element, "SubRowAmount", row.subRowAmount.toPlainString(), currency)
+        row.subRowVatExcludedAmount?.let {
+            addAmountElement(doc, element, "SubRowVatExcludedAmount", it.toPlainString(), currency)
+        }
+        row.subRowAmount?.let {
+            addAmountElement(doc, element, "SubRowAmount", it.toPlainString(), currency)
+        }
         row.subRowDeliveryDetails?.let {
             addSubRowDeliveryDetails(doc, element, it)
         }
@@ -1499,7 +1513,9 @@ class FinvoiceXmlGenerator {
         parent.appendChild(element)
 
         val headerElement = doc.createElement("SubRowDefinitionHeaderText")
-        headerElement.setAttribute("SubRowDefinitionCode", details.subRowDefinitionCode)
+        if (details.subRowDefinitionCode.isNotEmpty()) {
+            headerElement.setAttribute("DefinitionCode", details.subRowDefinitionCode)
+        }
         headerElement.textContent = details.subRowDefinitionHeaderText
         element.appendChild(headerElement)
 
@@ -1677,7 +1693,7 @@ class FinvoiceXmlGenerator {
     private fun addQuantityElement(doc: Document, parent: Element, name: String, quantity: Quantity) {
         val element = doc.createElement(name)
         quantity.quantityType?.let {
-            element.setAttribute("QuantityType", it)
+            element.setAttribute("QuantityUnitCode", it)
         }
         element.textContent = quantity.amount.toPlainString()
         parent.appendChild(element)

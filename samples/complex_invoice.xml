@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?><Finvoice xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="3.0" xsi:noNamespaceSchemaLocation="Finvoice3.0.xsd">
+  <MessageTransmissionDetails>
+    <MessageSenderDetails>
+      <FromIdentifier>003712345678</FromIdentifier>
+      <FromIntermediator>DABAFIHH</FromIntermediator>
+    </MessageSenderDetails>
+    <MessageReceiverDetails>
+      <ToIdentifier>003798765432</ToIdentifier>
+      <ToIntermediator>DABAFIHH</ToIntermediator>
+    </MessageReceiverDetails>
+    <MessageDetails>
+      <MessageIdentifier>MSG-COMPLEX-001</MessageIdentifier>
+      <MessageTimeStamp>2024-06-15T14:30:00</MessageTimeStamp>
+    </MessageDetails>
+  </MessageTransmissionDetails>
+  <SellerPartyDetails>
+    <SellerPartyIdentifier>003712345678</SellerPartyIdentifier>
+    <SellerOrganisationName>Complex Invoices Oy</SellerOrganisationName>
+    <SellerPostalAddressDetails>
+      <SellerStreetName>Test Street 1</SellerStreetName>
+      <SellerTownName>Helsinki</SellerTownName>
+      <SellerPostCodeIdentifier>00100</SellerPostCodeIdentifier>
+      <CountryCode>FI</CountryCode>
+      <CountryName>Finland</CountryName>
+    </SellerPostalAddressDetails>
+  </SellerPartyDetails>
+  <SellerCommunicationDetails>
+    <SellerPhoneNumberIdentifier>+358401234567</SellerPhoneNumberIdentifier>
+    <SellerEmailaddressIdentifier>test@complex.fi</SellerEmailaddressIdentifier>
+  </SellerCommunicationDetails>
+  <SellerInformationDetails>
+    <SellerVatRegistrationText>FI12345678</SellerVatRegistrationText>
+  </SellerInformationDetails>
+  <BuyerPartyDetails>
+    <BuyerPartyIdentifier>003798765432</BuyerPartyIdentifier>
+    <BuyerOrganisationName>Buyer Company Oy</BuyerOrganisationName>
+    <BuyerPostalAddressDetails>
+      <BuyerStreetName>Buyer Road 10</BuyerStreetName>
+      <BuyerTownName>Espoo</BuyerTownName>
+      <BuyerPostCodeIdentifier>02100</BuyerPostCodeIdentifier>
+      <CountryCode>FI</CountryCode>
+      <CountryName>Finland</CountryName>
+    </BuyerPostalAddressDetails>
+  </BuyerPartyDetails>
+  <InvoiceDetails>
+    <InvoiceTypeCode>INV01</InvoiceTypeCode>
+    <InvoiceTypeText>Invoice</InvoiceTypeText>
+    <OriginCode>Original</OriginCode>
+    <InvoiceNumber>COMPLEX-2024-001</InvoiceNumber>
+    <InvoiceDate Format="CCYYMMDD">20240615</InvoiceDate>
+    <InvoicingPeriodStartDate Format="CCYYMMDD">20240601</InvoicingPeriodStartDate>
+    <InvoicingPeriodEndDate Format="CCYYMMDD">20240630</InvoicingPeriodEndDate>
+    <OrderIdentifier>ORDER-2024-123</OrderIdentifier>
+    <AgreementIdentifier>AGR-2024-456</AgreementIdentifier>
+    <InvoiceTotalVatExcludedAmount AmountCurrencyIdentifier="EUR">2500,00</InvoiceTotalVatExcludedAmount>
+    <InvoiceTotalVatAmount AmountCurrencyIdentifier="EUR">600,00</InvoiceTotalVatAmount>
+    <InvoiceTotalVatIncludedAmount AmountCurrencyIdentifier="EUR">3100,00</InvoiceTotalVatIncludedAmount>
+    <VatSpecificationDetails>
+      <VatBaseAmount AmountCurrencyIdentifier="EUR">2500,00</VatBaseAmount>
+      <VatRatePercent>24,00</VatRatePercent>
+      <VatRateAmount AmountCurrencyIdentifier="EUR">600,00</VatRateAmount>
+    </VatSpecificationDetails>
+    <PaymentTermsDetails>
+      <PaymentTermsFreeText>Net 30 days</PaymentTermsFreeText>
+      <InvoiceDueDate Format="CCYYMMDD">20240715</InvoiceDueDate>
+    </PaymentTermsDetails>
+  </InvoiceDetails>
+  <InvoiceRow>
+    <RowSubIdentifier>ROW-001</RowSubIdentifier>
+    <ArticleIdentifier>PROD-001</ArticleIdentifier>
+    <ArticleGroupIdentifier>GROUP-A</ArticleGroupIdentifier>
+    <ArticleGroupIdentifier>GROUP-B</ArticleGroupIdentifier>
+    <ArticleName>Complex Product A</ArticleName>
+    <ArticleDescription>A complex product with many attributes</ArticleDescription>
+    <ArticleInfoUrlText>https://example.com/product-a</ArticleInfoUrlText>
+    <BuyerArticleIdentifier>BUYER-PROD-001</BuyerArticleIdentifier>
+    <EanCode>1234567890123</EanCode>
+    <SerialNumberIdentifier>SN-12345</SerialNumberIdentifier>
+    <RowActionCode>ADD</RowActionCode>
+    <RowDefinitionDetails>
+      <RowDefinitionHeaderText DefinitionCode="COLOR">Color</RowDefinitionHeaderText>
+      <RowDefinitionValue>Blue</RowDefinitionValue>
+    </RowDefinitionDetails>
+    <RowDefinitionDetails>
+      <RowDefinitionHeaderText DefinitionCode="SIZE">Size</RowDefinitionHeaderText>
+      <RowDefinitionValue>Large</RowDefinitionValue>
+    </RowDefinitionDetails>
+    <OfferedQuantity>10</OfferedQuantity>
+    <DeliveredQuantity QuantityUnitCode="pcs">5</DeliveredQuantity>
+    <OrderedQuantity>10</OrderedQuantity>
+    <ConfirmedQuantity>5</ConfirmedQuantity>
+    <InvoicedQuantity>5</InvoicedQuantity>
+    <StartDate Format="CCYYMMDD">20240601</StartDate>
+    <EndDate Format="CCYYMMDD">20240615</EndDate>
+    <UnitPriceAmount AmountCurrencyIdentifier="EUR">100,00</UnitPriceAmount>
+    <UnitPriceDiscountAmount AmountCurrencyIdentifier="EUR">10,00</UnitPriceDiscountAmount>
+    <UnitPriceNetAmount AmountCurrencyIdentifier="EUR">90,00</UnitPriceNetAmount>
+    <RowIdentifier>INV-ROW-001</RowIdentifier>
+    <RowIdentifierUrlText>https://example.com/row/001</RowIdentifierUrlText>
+    <RowOrderPositionIdentifier>POS-001</RowOrderPositionIdentifier>
+    <RowPositionIdentifier>1</RowPositionIdentifier>
+    <RowOrdererName>John Doe</RowOrdererName>
+    <RowSalesPersonName>Jane Smith</RowSalesPersonName>
+    <RowOrderConfirmationIdentifier>CONF-001</RowOrderConfirmationIdentifier>
+    <RowOrderConfirmationDate Format="CCYYMMDD">20240515</RowOrderConfirmationDate>
+    <RowDeliveryIdentifier>DEL-001</RowDeliveryIdentifier>
+    <RowDeliveryDate Format="CCYYMMDD">20240610</RowDeliveryDate>
+    <RowQuotationIdentifier>QUOTE-001</RowQuotationIdentifier>
+    <RowAgreementIdentifier>AGR-ROW-001</RowAgreementIdentifier>
+    <RowBuyerReferenceIdentifier>BUYER-REF-001</RowBuyerReferenceIdentifier>
+    <RowProjectReferenceIdentifier>PROJ-001</RowProjectReferenceIdentifier>
+    <RowShortProposedAccountIdentifier>1234</RowShortProposedAccountIdentifier>
+    <RowNormalProposedAccountIdentifier>5678</RowNormalProposedAccountIdentifier>
+    <RowProposedAccountText>Sales Account</RowProposedAccountText>
+    <RowAccountDimensionText>Department A</RowAccountDimensionText>
+    <RowSellerAccountText>Revenue</RowSellerAccountText>
+    <RowFreeText>Additional note 1</RowFreeText>
+    <RowFreeText>Additional note 2</RowFreeText>
+    <RowDiscountPercent>10,00</RowDiscountPercent>
+    <RowDiscountAmount AmountCurrencyIdentifier="EUR">50,00</RowDiscountAmount>
+    <RowDiscountBaseAmount AmountCurrencyIdentifier="EUR">500,00</RowDiscountBaseAmount>
+    <RowDiscountTypeCode>95</RowDiscountTypeCode>
+    <RowDiscountTypeText>Volume Discount</RowDiscountTypeText>
+    <RowProgressiveDiscountDetails>
+      <RowDiscountPercent>5,00</RowDiscountPercent>
+      <RowDiscountAmount AmountCurrencyIdentifier="EUR">25,00</RowDiscountAmount>
+      <RowDiscountTypeText>Early Bird Discount</RowDiscountTypeText>
+    </RowProgressiveDiscountDetails>
+    <RowChargeDetails>
+      <ReasonText>Handling fee</ReasonText>
+      <ReasonCode>FC</ReasonCode>
+      <Percent>2,00</Percent>
+      <Amount AmountCurrencyIdentifier="EUR">10,00</Amount>
+    </RowChargeDetails>
+    <RowVatRatePercent>24,00</RowVatRatePercent>
+    <RowVatCode>S</RowVatCode>
+    <RowVatAmount AmountCurrencyIdentifier="EUR">108,00</RowVatAmount>
+    <RowVatExcludedAmount AmountCurrencyIdentifier="EUR">450,00</RowVatExcludedAmount>
+    <RowAmount AmountCurrencyIdentifier="EUR">558,00</RowAmount>
+  </InvoiceRow>
+  <InvoiceRow>
+    <ArticleIdentifier>PROD-002</ArticleIdentifier>
+    <ArticleName>Simple Product B</ArticleName>
+    <DeliveredQuantity QuantityUnitCode="pcs">20</DeliveredQuantity>
+    <UnitPriceAmount AmountCurrencyIdentifier="EUR">50,00</UnitPriceAmount>
+    <RowVatRatePercent>24,00</RowVatRatePercent>
+    <RowVatAmount AmountCurrencyIdentifier="EUR">240,00</RowVatAmount>
+    <RowVatExcludedAmount AmountCurrencyIdentifier="EUR">1000,00</RowVatExcludedAmount>
+    <RowAmount AmountCurrencyIdentifier="EUR">1240,00</RowAmount>
+  </InvoiceRow>
+  <InvoiceRow>
+    <ArticleName>Consulting Service</ArticleName>
+    <ArticleDescription>Monthly consulting fee</ArticleDescription>
+    <DeliveredQuantity QuantityUnitCode="hours">40</DeliveredQuantity>
+    <StartDate Format="CCYYMMDD">20240601</StartDate>
+    <EndDate Format="CCYYMMDD">20240630</EndDate>
+    <UnitPriceAmount AmountCurrencyIdentifier="EUR">75,00</UnitPriceAmount>
+    <RowVatRatePercent>24,00</RowVatRatePercent>
+    <RowVatAmount AmountCurrencyIdentifier="EUR">720,00</RowVatAmount>
+    <RowVatExcludedAmount AmountCurrencyIdentifier="EUR">3000,00</RowVatExcludedAmount>
+    <RowAmount AmountCurrencyIdentifier="EUR">3720,00</RowAmount>
+  </InvoiceRow>
+  <EpiDetails>
+    <EpiIdentificationDetails>
+      <EpiDate Format="CCYYMMDD">20240615</EpiDate>
+      <EpiReference>COMPLEX001</EpiReference>
+    </EpiIdentificationDetails>
+    <EpiPartyDetails>
+      <EpiBfiPartyDetails>
+        <EpiBfiIdentifier IdentificationSchemeName="BIC">DABAFIHH</EpiBfiIdentifier>
+      </EpiBfiPartyDetails>
+      <EpiBeneficiaryPartyDetails>
+        <EpiNameAddressDetails>Complex Invoices Oy</EpiNameAddressDetails>
+        <EpiAccountID IdentificationSchemeName="IBAN">FI2112345600000785</EpiAccountID>
+      </EpiBeneficiaryPartyDetails>
+    </EpiPartyDetails>
+    <EpiPaymentInstructionDetails>
+      <EpiRemittanceInfoIdentifier>20240615001</EpiRemittanceInfoIdentifier>
+      <EpiInstructedAmount AmountCurrencyIdentifier="EUR">3100,00</EpiInstructedAmount>
+      <EpiCharge ChargeOption="SHA"/>
+      <EpiDateOptionDate Format="CCYYMMDD">20240715</EpiDateOptionDate>
+    </EpiPaymentInstructionDetails>
+  </EpiDetails>
+</Finvoice>

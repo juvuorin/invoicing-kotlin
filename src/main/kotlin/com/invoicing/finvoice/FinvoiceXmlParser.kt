@@ -559,21 +559,302 @@ class FinvoiceXmlParser {
         )
     }
 
-    // Parser for InvoiceRow - simplified version
+    // Parser for InvoiceRow - handles XSD choice between InvoiceRowGroup and SubInvoiceRow
     private fun parseInvoiceRow(element: Element): InvoiceRow {
+        // XSD defines InvoiceRowType as a choice: either InvoiceRowGroup fields OR SubInvoiceRow elements
+        val subInvoiceRows = parseList(element, "SubInvoiceRow") { parseSubInvoiceRow(it) }
+
+        // If SubInvoiceRow elements are present, this is the SubInvoiceRow variant
+        if (!subInvoiceRows.isNullOrEmpty()) {
+            return InvoiceRow(subInvoiceRow = subInvoiceRows)
+        }
+
+        // Otherwise, parse as InvoiceRowGroup variant
         return InvoiceRow(
+            // XSD lines 545-556: Article identification
+            rowSubIdentifier = getOptionalText(element, "RowSubIdentifier"),
+            invoicedObjectID = parseOptional(element, "InvoicedObjectID") { parseInvoicedObjectID(it) },
             articleIdentifier = getOptionalText(element, "ArticleIdentifier"),
             articleGroupIdentifier = getTextList(element, "ArticleGroupIdentifier"),
-            articleName = getOptionalText(element, "ArticleName"),  // XSD: minOccurs=0
+            articleName = getOptionalText(element, "ArticleName"),
             articleDescription = getOptionalText(element, "ArticleDescription"),
+            articleInfoUrlText = getOptionalText(element, "ArticleInfoUrlText"),
+            buyerArticleIdentifier = getOptionalText(element, "BuyerArticleIdentifier"),
+            eanCode = getOptionalText(element, "EanCode"),
+            rowRegistrationNumberIdentifier = getOptionalText(element, "RowRegistrationNumberIdentifier"),
+            serialNumberIdentifier = getOptionalText(element, "SerialNumberIdentifier"),
+            rowActionCode = getOptionalText(element, "RowActionCode"),
+            rowDefinitionDetails = parseList(element, "RowDefinitionDetails") { parseRowDefinitionDetails(it) },
+
+            // XSD lines 558-565: Quantities
+            offeredQuantity = parseQuantityList(element, "OfferedQuantity")?.map { it.amount },
             deliveredQuantity = parseQuantityList(element, "DeliveredQuantity"),
-            unitPriceAmount = getOptionalAmount(element, "UnitPriceAmount"),  // XSD: minOccurs=0
-            rowVatRatePercent = getOptionalBigDecimal(element, "RowVatRatePercent"),  // XSD: minOccurs=0
-            rowVatAmount = getOptionalAmount(element, "RowVatAmount"),  // XSD: minOccurs=0
-            rowVatExcludedAmount = getOptionalAmount(element, "RowVatExcludedAmount"),  // XSD: minOccurs=0
-            rowAmount = getOptionalAmount(element, "RowAmount"),  // XSD: minOccurs=0
-            // Add other fields as needed...
-            rowFreeText = getTextList(element, "RowFreeText")
+            orderedQuantity = parseOptionalQuantity(element, "OrderedQuantity")?.amount,
+            confirmedQuantity = parseOptionalQuantity(element, "ConfirmedQuantity")?.amount,
+            postDeliveredQuantity = parseOptionalQuantity(element, "PostDeliveredQuantity")?.amount,
+            invoicedQuantity = parseQuantityList(element, "InvoicedQuantity")?.map { it.amount },
+            creditRequestedQuantity = parseOptionalQuantity(element, "CreditRequestedQuantity")?.amount,
+            returnedQuantity = parseOptionalQuantity(element, "ReturnedQuantity")?.amount,
+            startDate = getOptionalDate(element, "StartDate"),
+            endDate = getOptionalDate(element, "EndDate"),
+
+            // XSD lines 568-572: Unit pricing
+            unitPriceAmount = getOptionalAmount(element, "UnitPriceAmount"),
+            unitPriceDiscountAmount = getOptionalAmount(element, "UnitPriceDiscountAmount"),
+            unitPriceNetAmount = getOptionalAmount(element, "UnitPriceNetAmount"),
+            unitPriceVatIncludedAmount = getOptionalAmount(element, "UnitPriceVatIncludedAmount"),
+            unitPriceBaseQuantity = parseOptionalQuantity(element, "UnitPriceBaseQuantity")?.amount,
+
+            // XSD lines 573-580: Row identifiers and references
+            rowIdentifier = getOptionalText(element, "RowIdentifier"),
+            rowIdentifierUrlText = getOptionalText(element, "RowIdentifierUrlText"),
+            rowOrderPositionIdentifier = getOptionalText(element, "RowOrderPositionIdentifier"),
+            rowIdentifierDate = getOptionalDate(element, "RowIdentifierDate"),
+            rowPositionIdentifier = getOptionalText(element, "RowPositionIdentifier"),
+            rowOriginalInvoiceIdentifier = getOptionalText(element, "OriginalInvoiceNumber"),
+            rowOriginalInvoiceDate = getOptionalDate(element, "OriginalInvoiceDate"),
+            originalInvoiceReference = parseList(element, "OriginalInvoiceReference") { parseOriginalInvoiceReferenceRow(it) },
+            rowOrdererName = getOptionalText(element, "RowOrdererName"),
+            rowSalesPersonName = getOptionalText(element, "RowSalesPersonName"),
+            rowOrderConfirmationIdentifier = getOptionalText(element, "RowOrderConfirmationIdentifier"),
+            rowOrderConfirmationDate = getOptionalDate(element, "RowOrderConfirmationDate"),
+            rowDeliveryIdentifier = getOptionalText(element, "RowDeliveryIdentifier"),
+            rowDeliveryIdentifierUrlText = getOptionalText(element, "RowDeliveryIdentifierUrlText"),
+            rowDeliveryDate = getOptionalDate(element, "RowDeliveryDate"),
+            rowQuotationReference = getOptionalText(element, "RowQuotationIdentifier"),
+            rowQuotationIdentifierUrlText = getOptionalText(element, "RowQuotationIdentifierUrlText"),
+            rowAgreementIdentifier = getOptionalText(element, "RowAgreementIdentifier"),
+            rowAgreementIdentifierUrlText = getOptionalText(element, "RowAgreementIdentifierUrlText"),
+            rowRequestOfQuotationIdentifier = getOptionalText(element, "RowRequestOfQuotationIdentifier"),
+            rowRequestOfQuotationIdentifierUrlText = getOptionalText(element, "RowRequestOfQuotationIdentifierUrlText"),
+            rowPriceListIdentifier = getOptionalText(element, "RowPriceListIdentifier"),
+            rowPriceListIdentifierUrlText = getOptionalText(element, "RowPriceListIdentifierUrlText"),
+            rowBuyerReferenceIdentifier = getOptionalText(element, "RowBuyerReferenceIdentifier"),
+            rowProjectReferenceIdentifier = getOptionalText(element, "RowProjectReferenceIdentifier"),
+
+            // XSD lines 598-605: Additional details
+            rowOverDuePaymentDetails = parseOptional(element, "RowOverDuePaymentDetails") { parseRowOverDuePaymentDetails(it) },
+            rowAnyPartyDetails = parseList(element, "RowAnyPartyDetails") { parseRowAnyPartyDetails(it) },
+            rowDeliveryDetails = parseOptional(element, "RowDeliveryDetails") { parseRowDeliveryDetails(it) },
+            rowShortProposedAccountIdentifier = getOptionalText(element, "RowShortProposedAccountIdentifier"),
+            rowNormalProposedAccountIdentifier = getOptionalText(element, "RowNormalProposedAccountIdentifier"),
+            rowProposedAccountText = getOptionalText(element, "RowProposedAccountText"),
+            rowAccountDimensionText = getOptionalText(element, "RowAccountDimensionText"),
+            rowSellerAccountText = getOptionalText(element, "RowSellerAccountText"),
+            rowFreeText = getTextList(element, "RowFreeText"),
+
+            // XSD lines 607-611: Meter reading and calculated quantities
+            rowUsedQuantity = parseOptionalQuantity(element, "RowUsedQuantity")?.amount,
+            rowPreviousMeterReadingDate = getOptionalDate(element, "RowPreviousMeterReadingDate"),
+            rowLatestMeterReadingDate = getOptionalDate(element, "RowLatestMeterReadingDate"),
+            rowCalculatedQuantity = parseOptionalQuantity(element, "RowCalculatedQuantity")?.amount,
+            rowAveragePrice = getOptionalAmount(element, "RowAveragePriceAmount"),
+
+            // XSD lines 612-617: Discount details
+            rowDiscountPercent = getOptionalBigDecimal(element, "RowDiscountPercent"),
+            rowDiscountAmount = getOptionalAmount(element, "RowDiscountAmount"),
+            rowDiscountBaseAmount = getOptionalAmount(element, "RowDiscountBaseAmount"),
+            rowDiscountTypeCode = getOptionalText(element, "RowDiscountTypeCode"),
+            rowDiscountTypeText = getOptionalText(element, "RowDiscountTypeText"),
+            rowProgressiveDiscountDetails = parseList(element, "RowProgressiveDiscountDetails") { parseRowProgressiveDiscountDetails(it) },
+
+            // XSD line 618: Charge details
+            rowChargeDetails = parseList(element, "RowChargeDetails") { parseRowChargeDetails(it) },
+
+            // XSD lines 619-623: VAT and amounts
+            rowVatRatePercent = getOptionalBigDecimal(element, "RowVatRatePercent"),
+            rowVatCode = getOptionalText(element, "RowVatCode"),
+            rowVatAmount = getOptionalAmount(element, "RowVatAmount"),
+            rowVatExcludedAmount = getOptionalAmount(element, "RowVatExcludedAmount"),
+            rowAmount = getOptionalAmount(element, "RowAmount"),
+
+            // XSD line 624: Transaction details
+            rowTransactionDetails = parseOptional(element, "RowTransactionDetails") { parseRowTransactionDetails(it) }
+        )
+    }
+
+    private fun parseRowDefinitionDetails(element: Element): RowDefinitionDetails {
+        val headerElement = getElement(element, "RowDefinitionHeaderText")!!
+        return RowDefinitionDetails(
+            rowDefinitionHeaderText = headerElement.textContent.trim(),
+            rowDefinitionCode = headerElement.getAttribute("DefinitionCode") ?: "",
+            rowDefinitionValue = getOptionalText(element, "RowDefinitionValue")
+        )
+    }
+
+    private fun parseOriginalInvoiceReferenceRow(element: Element): OriginalInvoiceReferenceRow {
+        return OriginalInvoiceReferenceRow(
+            originalInvoiceReferenceIdentifier = getOptionalText(element, "OriginalInvoiceNumber") ?: "",
+            originalInvoiceReferenceDate = getOptionalDate(element, "OriginalInvoiceDate")
+        )
+    }
+
+    private fun parseRowOverDuePaymentDetails(element: Element): RowOverDuePaymentDetails {
+        return RowOverDuePaymentDetails(
+            rowOriginalInvoiceIdentifier = getOptionalText(element, "RowOriginalInvoiceIdentifier"),
+            rowOriginalInvoiceDate = getOptionalDate(element, "RowOriginalInvoiceDate"),
+            rowOriginalDueDate = getOptionalDate(element, "RowOriginalDueDate"),
+            rowOriginalInvoiceTotalAmount = getOptionalAmount(element, "RowOriginalInvoiceTotalAmount"),
+            rowOriginalEpiRemittanceInfoIdentifier = getOptionalText(element, "RowOriginalEpiRemittanceInfoIdentifier"),
+            rowPaidVatExcludedAmount = getOptionalAmount(element, "RowPaidVatExcludedAmount"),
+            rowUnPaidVatExcludedAmount = getOptionalAmount(element, "RowUnPaidVatExcludedAmount"),
+            rowInterestRate = getOptionalBigDecimal(element, "RowInterestRate"),
+            rowInterestPeriodStartDate = getOptionalDate(element, "RowInterestStartDate"),
+            rowInterestPeriodEndDate = getOptionalDate(element, "RowInterestEndDate"),
+            rowInterestPeriodText = getOptionalText(element, "RowInterestPeriodText"),
+            rowInterestChargeAmount = getOptionalAmount(element, "RowInterestChargeAmount"),
+            rowInterestChargeVatAmount = getOptionalAmount(element, "RowInterestChargeVatAmount")
+        )
+    }
+
+    private fun parseRowAnyPartyDetails(element: Element): RowAnyPartyDetails {
+        return RowAnyPartyDetails(
+            rowAnyPartyText = getOptionalText(element, "RowAnyPartyText") ?: "",
+            rowAnyPartyIdentifier = getOptionalText(element, "RowAnyPartyIdentifier"),
+            rowAnyPartyOrganisationName = getTextList(element, "RowAnyPartyOrganisationName"),
+            rowAnyPartyOrganisationDepartment = getTextList(element, "RowAnyPartyOrganisationDepartment"),
+            rowAnyPartyCode = getOptionalText(element, "RowAnyPartyCode")
+        )
+    }
+
+    private fun parseRowDeliveryDetails(element: Element): RowDeliveryDetails {
+        return RowDeliveryDetails(
+            rowDeliveryDate = getOptionalDate(element, "RowDeliveryDate"),
+            rowTerminalAddressText = getOptionalText(element, "RowTerminalAddressText")
+        )
+    }
+
+    private fun parseRowProgressiveDiscountDetails(element: Element): RowProgressiveDiscountDetails {
+        return RowProgressiveDiscountDetails(
+            rowDiscountPercent = getOptionalBigDecimal(element, "RowDiscountPercent"),
+            rowDiscountAmount = getOptionalAmount(element, "RowDiscountAmount"),
+            rowDiscountBaseAmount = getOptionalAmount(element, "RowDiscountBaseAmount"),
+            rowDiscountTypeCode = getOptionalText(element, "RowDiscountTypeCode"),
+            rowDiscountTypeText = getOptionalText(element, "RowDiscountTypeText")
+        )
+    }
+
+    private fun parseRowChargeDetails(element: Element): RowChargeDetails {
+        return RowChargeDetails(
+            reasonText = getOptionalText(element, "ReasonText"),
+            reasonCode = getOptionalText(element, "ReasonCode"),
+            percent = getOptionalBigDecimal(element, "Percent"),
+            amount = getOptionalAmount(element, "Amount"),
+            baseAmount = getOptionalAmount(element, "BaseAmount")
+        )
+    }
+
+    private fun parseRowTransactionDetails(element: Element): RowTransactionDetails {
+        return RowTransactionDetails(
+            rowTransactionTypeCode = getOptionalText(element, "OtherCurrencyAmount") ?: "",
+            rowTransactionIdentifier = getOptionalText(element, "ExchangeRate"),
+            rowTransactionDate = getOptionalDate(element, "ExchangeDate")
+        )
+    }
+
+    private fun parseSubInvoiceRow(element: Element): SubInvoiceRow {
+        return SubInvoiceRow(
+            subIdentifier = getOptionalText(element, "SubIdentifier"),
+            subRowPositionIdentifier = getOptionalText(element, "SubRowPositionIdentifier"),
+            subInvoicedObjectID = parseOptional(element, "SubInvoicedObjectID") { parseInvoicedObjectID(it) },
+            subArticleIdentifier = getOptionalText(element, "SubArticleIdentifier"),
+            subArticleGroupIdentifier = getTextList(element, "SubArticleGroupIdentifier"),
+            subArticleName = getOptionalText(element, "SubArticleName"),
+            subArticleDescription = getOptionalText(element, "SubArticleDescription"),
+            subArticleInfoUrlText = getOptionalText(element, "SubArticleInfoUrlText"),
+            subBuyerArticleIdentifier = getOptionalText(element, "SubBuyerArticleIdentifier"),
+            subEanCode = getOptionalText(element, "SubEanCode"),
+            subRowRegistrationNumberIdentifier = getOptionalText(element, "SubRowRegistrationNumberIdentifier"),
+            subSerialNumberIdentifier = getOptionalText(element, "SubSerialNumberIdentifier"),
+            subRowActionCode = getOptionalText(element, "SubRowActionCode"),
+            subRowDefinitionDetails = parseList(element, "SubRowDefinitionDetails") { parseSubRowDefinitionDetails(it) },
+            subOfferedQuantity = parseQuantityList(element, "SubOfferedQuantity"),
+            subOrderedQuantity = parseOptionalQuantity(element, "SubOrderedQuantity"),
+            subDeliveredQuantity = parseQuantityList(element, "SubDeliveredQuantity"),
+            subPostDeliveredQuantity = parseOptionalQuantity(element, "SubPostDeliveredQuantity"),
+            subInvoicedQuantity = parseQuantityList(element, "SubInvoicedQuantity"),
+            subCreditRequestedQuantity = parseOptionalQuantity(element, "SubCreditRequestedQuantity"),
+            subReturnedQuantity = parseOptionalQuantity(element, "SubReturnedQuantity"),
+            subConfirmedQuantity = parseOptionalQuantity(element, "SubConfirmedQuantity"),
+            subStartDate = getOptionalDate(element, "SubStartDate"),
+            subEndDate = getOptionalDate(element, "SubEndDate"),
+            subUnitPriceAmount = getOptionalAmount(element, "SubUnitPriceAmount"),
+            subUnitPriceDiscountAmount = getOptionalAmount(element, "SubUnitPriceDiscountAmount"),
+            subUnitPriceNetAmount = getOptionalAmount(element, "SubUnitPriceNetAmount"),
+            subUnitPriceVatIncludedAmount = getOptionalAmount(element, "SubUnitPriceVatIncludedAmount"),
+            subUnitPriceBaseQuantity = parseOptionalQuantity(element, "SubUnitPriceBaseQuantity")?.amount,
+            subRowIdentifier = getOptionalText(element, "SubRowIdentifier"),
+            subRowIdentifierUrlText = getOptionalText(element, "SubRowIdentifierUrlText"),
+            subRowIdentifierDate = getOptionalDate(element, "SubRowIdentifierDate"),
+            subRowOrdererName = getOptionalText(element, "SubRowOrdererName"),
+            subRowSalesPersonName = getOptionalText(element, "SubRowSalesPersonName"),
+            subRowOrderConfirmationIdentifier = getOptionalText(element, "SubRowOrderConfirmationIdentifier"),
+            subRowOrderConfirmationDate = getOptionalDate(element, "SubRowOrderConfirmationDate"),
+            subOriginalInvoiceNumber = getOptionalText(element, "SubOriginalInvoiceNumber"),
+            subOriginalInvoiceDate = getOptionalDate(element, "SubOriginalInvoiceDate"),
+            subOriginalInvoiceReference = parseList(element, "SubOriginalInvoiceReference") { parseOriginalInvoiceReferenceRow(it) },
+            subRowDeliveryIdentifier = getOptionalText(element, "SubRowDeliveryIdentifier"),
+            subRowDeliveryIdentifierUrlText = getOptionalText(element, "SubRowDeliveryIdentifierUrlText"),
+            subRowDeliveryDate = getOptionalDate(element, "SubRowDeliveryDate"),
+            subRowQuotationIdentifier = getOptionalText(element, "SubRowQuotationIdentifier"),
+            subRowQuotationIdentifierUrlText = getOptionalText(element, "SubRowQuotationIdentifierUrlText"),
+            subRowAgreementIdentifier = getOptionalText(element, "SubRowAgreementIdentifier"),
+            subRowAgreementIdentifierUrlText = getOptionalText(element, "SubRowAgreementIdentifierUrlText"),
+            subRowRequestOfQuotationIdentifier = getOptionalText(element, "SubRowRequestOfQuotationIdentifier"),
+            subRowRequestOfQuotationIdentifierUrlText = getOptionalText(element, "SubRowRequestOfQuotationIdentifierUrlText"),
+            subRowPriceListIdentifier = getOptionalText(element, "SubRowPriceListIdentifier"),
+            subRowPriceListIdentifierUrlText = getOptionalText(element, "SubRowPriceListIdentifierUrlText"),
+            subRowBuyerReferenceIdentifier = getOptionalText(element, "SubRowBuyerReferenceIdentifier"),
+            subRowProjectReferenceIdentifier = getOptionalText(element, "SubRowProjectReferenceIdentifier"),
+            subRowShortProposedAccountIdentifier = getOptionalText(element, "SubRowShortProposedAccountIdentifier"),
+            subRowNormalProposedAccountIdentifier = getOptionalText(element, "SubRowNormalProposedAccountIdentifier"),
+            subRowProposedAccountText = getOptionalText(element, "SubRowProposedAccountText"),
+            subRowAccountDimensionText = getOptionalText(element, "SubRowAccountDimensionText"),
+            subRowSellerAccountText = getOptionalText(element, "SubRowSellerAccountText"),
+            subRowFreeText = getTextList(element, "SubRowFreeText"),
+            subRowUsedQuantity = parseOptionalQuantity(element, "SubRowUsedQuantity"),
+            subRowPreviousMeterReadingDate = getOptionalDate(element, "SubRowPreviousMeterReadingDate"),
+            subRowLatestMeterReadingDate = getOptionalDate(element, "SubRowLatestMeterReadingDate"),
+            subRowCalculatedQuantity = parseOptionalQuantity(element, "SubRowCalculatedQuantity"),
+            subRowAveragePriceAmount = getOptionalAmount(element, "SubRowAveragePriceAmount"),
+            subRowDiscountPercent = getOptionalBigDecimal(element, "SubRowDiscountPercent"),
+            subRowDiscountAmount = getOptionalAmount(element, "SubRowDiscountAmount"),
+            subRowDiscountBaseAmount = getOptionalAmount(element, "SubRowDiscountBaseAmount"),
+            subRowDiscountTypeCode = getOptionalText(element, "SubRowDiscountTypeCode"),
+            subRowDiscountTypeText = getOptionalText(element, "SubRowDiscountTypeText"),
+            subRowProgressiveDiscountDetails = parseList(element, "SubRowProgressiveDiscountDetails") { parseRowProgressiveDiscountDetails(it) },
+            subRowChargeDetails = parseList(element, "SubRowChargeDetails") { parseRowChargeDetails(it) },
+            subRowVatRatePercent = getOptionalBigDecimal(element, "SubRowVatRatePercent"),
+            subRowVatCode = getOptionalText(element, "SubRowVatCode"),
+            subRowVatAmount = getOptionalAmount(element, "SubRowVatAmount"),
+            subRowVatExcludedAmount = getOptionalAmount(element, "SubRowVatExcludedAmount"),
+            subRowAmount = getOptionalAmount(element, "SubRowAmount"),
+            subRowTransactionDetails = parseOptional(element, "SubRowTransactionDetails") { parseRowTransactionDetails(it) }
+        )
+    }
+
+    private fun parseSubRowDefinitionDetails(element: Element): SubRowDefinitionDetails {
+        val headerElement = getElement(element, "SubRowDefinitionHeaderText")!!
+        return SubRowDefinitionDetails(
+            subRowDefinitionHeaderText = headerElement.textContent.trim(),
+            subRowDefinitionCode = headerElement.getAttribute("DefinitionCode") ?: "",
+            subRowDefinitionValue = getOptionalText(element, "SubRowDefinitionValue")
+        )
+    }
+
+    private fun parseOptionalQuantity(parent: Element, tagName: String): Quantity? {
+        return getElement(parent, tagName)?.let { element ->
+            Quantity(
+                amount = element.textContent.trim().replace(",", ".").toBigDecimalOrNull() ?: BigDecimal.ZERO,
+                quantityType = element.getAttribute("QuantityUnitCode").takeIf { it.isNotEmpty() }
+            )
+        }
+    }
+
+    private fun parseInvoicedObjectID(element: Element): InvoicedObjectID {
+        return InvoicedObjectID(
+            identifier = element.textContent.trim(),
+            schemeIdentifier = element.getAttribute("SchemeID").takeIf { it.isNotEmpty() }
         )
     }
 

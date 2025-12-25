@@ -511,4 +511,363 @@ class GenerateSampleFilesTest {
         File("samples/delivery_invoice.xml").writeText(xml)
         println("✓ Generated samples/delivery_invoice.xml")
     }
+
+    @Test
+    fun `generate complex invoice with all InvoiceRow fields`() {
+        File("samples").mkdirs()
+
+        val invoice = Finvoice(
+            version = "3.0",
+            messageTransmissionDetails = MessageTransmissionDetails(
+                messageSenderDetails = MessageSenderDetails(
+                    fromIdentifier = "003712345678",
+                    fromIntermediator = "DABAFIHH"
+                ),
+                messageReceiverDetails = MessageReceiverDetails(
+                    toIdentifier = "003798765432",
+                    toIntermediator = "DABAFIHH"
+                ),
+                messageDetails = MessageDetails(
+                    messageIdentifier = "MSG-COMPLEX-001",
+                    messageTimeStamp = LocalDateTime.of(2024, 6, 15, 14, 30, 0)
+                )
+            ),
+            sellerPartyDetails = SellerPartyDetails(
+                sellerPartyIdentifier = "003712345678",
+                sellerOrganisationName = listOf("Complex Invoices Oy"),
+                sellerPostalAddressDetails = SellerPostalAddressDetails(
+                    sellerStreetName = listOf("Test Street 1"),
+                    sellerTownName = "Helsinki",
+                    sellerPostCodeIdentifier = "00100",
+                    sellerCountryCode = "FI",
+                    sellerCountryName = "Finland"
+                )
+            ),
+            sellerCommunicationDetails = SellerCommunicationDetails(
+                sellerPhoneNumberIdentifier = "+358401234567",
+                sellerEmailaddressIdentifier = "test@complex.fi"
+            ),
+            sellerInformationDetails = SellerInformationDetails(
+                sellerVatRegistrationText = "FI12345678"
+            ),
+            buyerPartyDetails = BuyerPartyDetails(
+                buyerPartyIdentifier = "003798765432",
+                buyerOrganisationName = listOf("Buyer Company Oy"),
+                buyerPostalAddressDetails = BuyerPostalAddressDetails(
+                    buyerStreetName = listOf("Buyer Road 10"),
+                    buyerTownName = "Espoo",
+                    buyerPostCodeIdentifier = "02100",
+                    buyerCountryCode = "FI",
+                    buyerCountryName = "Finland"
+                )
+            ),
+            invoiceDetails = InvoiceDetails(
+                invoiceTypeCode = "INV01",
+                invoiceTypeText = "Invoice",
+                originCode = "Original",
+                invoiceNumber = "COMPLEX-2024-001",
+                invoiceDate = LocalDate.of(2024, 6, 15),
+                invoicingPeriodStartDate = LocalDate.of(2024, 6, 1),
+                invoicingPeriodEndDate = LocalDate.of(2024, 6, 30),
+                orderIdentifier = "ORDER-2024-123",
+                agreementIdentifier = "AGR-2024-456",
+                invoiceTotalVatExcludedAmount = BigDecimal("2500.00"),
+                invoiceTotalVatAmount = BigDecimal("600.00"),
+                invoiceTotalVatIncludedAmount = BigDecimal("3100.00"),
+                vatSpecificationDetails = listOf(
+                    VatSpecificationDetails(
+                        vatBaseAmount = BigDecimal("2500.00"),
+                        vatRatePercent = BigDecimal("24.00"),
+                        vatRateAmount = BigDecimal("600.00")
+                    )
+                ),
+                paymentTermsDetails = listOf(
+                    PaymentTermsDetails(
+                        paymentTermsFreeText = "Net 30 days",
+                        invoiceDueDate = LocalDate.of(2024, 7, 15)
+                    )
+                )
+            ),
+            invoiceRows = listOf(
+                // Row 1: Complex row with many fields
+                InvoiceRow(
+                    rowSubIdentifier = "ROW-001",
+                    articleIdentifier = "PROD-001",
+                    articleGroupIdentifier = listOf("GROUP-A", "GROUP-B"),
+                    articleName = "Complex Product A",
+                    articleDescription = "A complex product with many attributes",
+                    articleInfoUrlText = "https://example.com/product-a",
+                    buyerArticleIdentifier = "BUYER-PROD-001",
+                    eanCode = "1234567890123",
+                    serialNumberIdentifier = "SN-12345",
+                    rowActionCode = "ADD",
+                    rowDefinitionDetails = listOf(
+                        RowDefinitionDetails(
+                            rowDefinitionHeaderText = "Color",
+                            rowDefinitionCode = "COLOR",
+                            rowDefinitionValue = "Blue"
+                        ),
+                        RowDefinitionDetails(
+                            rowDefinitionHeaderText = "Size",
+                            rowDefinitionCode = "SIZE",
+                            rowDefinitionValue = "Large"
+                        )
+                    ),
+                    offeredQuantity = listOf(BigDecimal("10")),
+                    deliveredQuantity = listOf(
+                        Quantity(amount = BigDecimal("5"), quantityType = "pcs")
+                    ),
+                    orderedQuantity = BigDecimal("10"),
+                    confirmedQuantity = BigDecimal("5"),
+                    invoicedQuantity = listOf(BigDecimal("5")),
+                    startDate = LocalDate.of(2024, 6, 1),
+                    endDate = LocalDate.of(2024, 6, 15),
+                    unitPriceAmount = BigDecimal("100.00"),
+                    unitPriceDiscountAmount = BigDecimal("10.00"),
+                    unitPriceNetAmount = BigDecimal("90.00"),
+                    rowIdentifier = "INV-ROW-001",
+                    rowIdentifierUrlText = "https://example.com/row/001",
+                    rowOrderPositionIdentifier = "POS-001",
+                    rowPositionIdentifier = "1",
+                    rowOrdererName = "John Doe",
+                    rowSalesPersonName = "Jane Smith",
+                    rowOrderConfirmationIdentifier = "CONF-001",
+                    rowOrderConfirmationDate = LocalDate.of(2024, 5, 15),
+                    rowDeliveryIdentifier = "DEL-001",
+                    rowDeliveryDate = LocalDate.of(2024, 6, 10),
+                    rowQuotationReference = "QUOTE-001",
+                    rowAgreementIdentifier = "AGR-ROW-001",
+                    rowBuyerReferenceIdentifier = "BUYER-REF-001",
+                    rowProjectReferenceIdentifier = "PROJ-001",
+                    rowShortProposedAccountIdentifier = "1234",
+                    rowNormalProposedAccountIdentifier = "5678",
+                    rowProposedAccountText = "Sales Account",
+                    rowAccountDimensionText = "Department A",
+                    rowSellerAccountText = "Revenue",
+                    rowFreeText = listOf("Additional note 1", "Additional note 2"),
+                    rowDiscountPercent = BigDecimal("10.00"),
+                    rowDiscountAmount = BigDecimal("50.00"),
+                    rowDiscountBaseAmount = BigDecimal("500.00"),
+                    rowDiscountTypeCode = "95",  // UNTDID 5189 code for "Discount"
+                    rowDiscountTypeText = "Volume Discount",
+                    rowProgressiveDiscountDetails = listOf(
+                        RowProgressiveDiscountDetails(
+                            rowDiscountPercent = BigDecimal("5.00"),
+                            rowDiscountAmount = BigDecimal("25.00"),
+                            rowDiscountTypeText = "Early Bird Discount"
+                        )
+                    ),
+                    rowChargeDetails = listOf(
+                        RowChargeDetails(
+                            reasonText = "Handling fee",
+                            reasonCode = "FC",  // UNTDID 7161 code for "Freight charge"
+                            percent = BigDecimal("2.00"),
+                            amount = BigDecimal("10.00")
+                        )
+                    ),
+                    rowVatRatePercent = BigDecimal("24.00"),
+                    rowVatCode = "S",
+                    rowVatAmount = BigDecimal("108.00"),
+                    rowVatExcludedAmount = BigDecimal("450.00"),
+                    rowAmount = BigDecimal("558.00")
+                ),
+                // Row 2: Simpler row with quantities
+                InvoiceRow(
+                    articleIdentifier = "PROD-002",
+                    articleName = "Simple Product B",
+                    deliveredQuantity = listOf(
+                        Quantity(amount = BigDecimal("20"), quantityType = "pcs")
+                    ),
+                    unitPriceAmount = BigDecimal("50.00"),
+                    rowVatRatePercent = BigDecimal("24.00"),
+                    rowVatAmount = BigDecimal("240.00"),
+                    rowVatExcludedAmount = BigDecimal("1000.00"),
+                    rowAmount = BigDecimal("1240.00")
+                ),
+                // Row 3: Service row with dates
+                InvoiceRow(
+                    articleName = "Consulting Service",
+                    articleDescription = "Monthly consulting fee",
+                    startDate = LocalDate.of(2024, 6, 1),
+                    endDate = LocalDate.of(2024, 6, 30),
+                    deliveredQuantity = listOf(
+                        Quantity(amount = BigDecimal("40"), quantityType = "hours")
+                    ),
+                    unitPriceAmount = BigDecimal("75.00"),
+                    rowVatRatePercent = BigDecimal("24.00"),
+                    rowVatAmount = BigDecimal("720.00"),
+                    rowVatExcludedAmount = BigDecimal("3000.00"),
+                    rowAmount = BigDecimal("3720.00")
+                )
+            ),
+            epiDetails = EpiDetails(
+                epiIdentificationDetails = EpiIdentificationDetails(
+                    epiDate = LocalDate.of(2024, 6, 15),
+                    epiReference = "COMPLEX001"
+                ),
+                epiPartyDetails = EpiPartyDetails(
+                    epiBfiPartyDetails = EpiBfiPartyDetails(
+                        epiBfiIdentifier = "DABAFIHH"
+                    ),
+                    epiBeneficiaryPartyDetails = EpiBeneficiaryPartyDetails(
+                        epiNameAddressDetails = "Complex Invoices Oy",
+                        epiAccountID = EpiAccountID(
+                            value = "FI2112345600000785",
+                            identificationSchemeName = "IBAN"
+                        )
+                    )
+                ),
+                epiPaymentInstructionDetails = EpiPaymentInstructionDetails(
+                    epiRemittanceInfoIdentifier = "20240615001",  // Must match pattern ([0-9]{2,20})|(RF...)
+                    epiInstructedAmount = BigDecimal("3100.00"),
+                    epiCharge = "SHA",
+                    epiDateOptionDate = LocalDate.of(2024, 7, 15)
+                )
+            )
+        )
+
+        val xml = generator.generate(invoice, prettyPrint = true)
+        File("samples/complex_invoice.xml").writeText(xml)
+        println("✓ Generated samples/complex_invoice.xml")
+    }
+
+    @Test
+    fun `generate invoice with SubInvoiceRows`() {
+        File("samples").mkdirs()
+
+        val invoice = Finvoice(
+            version = "3.0",
+            messageTransmissionDetails = MessageTransmissionDetails(
+                messageSenderDetails = MessageSenderDetails(
+                    fromIdentifier = "003712345678",
+                    fromIntermediator = "DABAFIHH"
+                ),
+                messageReceiverDetails = MessageReceiverDetails(
+                    toIdentifier = "003798765432",
+                    toIntermediator = "DABAFIHH"
+                ),
+                messageDetails = MessageDetails(
+                    messageIdentifier = "MSG-SUBROW-001",
+                    messageTimeStamp = LocalDateTime.of(2024, 6, 20, 10, 0, 0)
+                )
+            ),
+            sellerPartyDetails = SellerPartyDetails(
+                sellerPartyIdentifier = "003712345678",
+                sellerOrganisationName = listOf("SubRow Test Oy"),
+                sellerPostalAddressDetails = SellerPostalAddressDetails(
+                    sellerStreetName = listOf("SubRow Street 1"),
+                    sellerTownName = "Helsinki",
+                    sellerPostCodeIdentifier = "00100",
+                    sellerCountryCode = "FI",
+                    sellerCountryName = "Finland"
+                )
+            ),
+            sellerCommunicationDetails = SellerCommunicationDetails(
+                sellerPhoneNumberIdentifier = "+358401234567",
+                sellerEmailaddressIdentifier = "subrow@test.fi"
+            ),
+            sellerInformationDetails = SellerInformationDetails(
+                sellerVatRegistrationText = "FI12345678"
+            ),
+            buyerPartyDetails = BuyerPartyDetails(
+                buyerPartyIdentifier = "003798765432",
+                buyerOrganisationName = listOf("Buyer Company Oy"),
+                buyerPostalAddressDetails = BuyerPostalAddressDetails(
+                    buyerStreetName = listOf("Buyer Road 10"),
+                    buyerTownName = "Espoo",
+                    buyerPostCodeIdentifier = "02100",
+                    buyerCountryCode = "FI",
+                    buyerCountryName = "Finland"
+                )
+            ),
+            invoiceDetails = InvoiceDetails(
+                invoiceTypeCode = "INV01",
+                invoiceTypeText = "Invoice",
+                originCode = "Original",
+                invoiceNumber = "SUBROW-2024-001",
+                invoiceDate = LocalDate.of(2024, 6, 20),
+                invoiceTotalVatExcludedAmount = BigDecimal("1000.00"),
+                invoiceTotalVatAmount = BigDecimal("240.00"),
+                invoiceTotalVatIncludedAmount = BigDecimal("1240.00"),
+                vatSpecificationDetails = listOf(
+                    VatSpecificationDetails(
+                        vatBaseAmount = BigDecimal("1000.00"),
+                        vatRatePercent = BigDecimal("24.00"),
+                        vatRateAmount = BigDecimal("240.00")
+                    )
+                ),
+                paymentTermsDetails = listOf(
+                    PaymentTermsDetails(
+                        paymentTermsFreeText = "Net 14 days",
+                        invoiceDueDate = LocalDate.of(2024, 7, 4)
+                    )
+                )
+            ),
+            invoiceRows = listOf(
+                // Row with SubInvoiceRows (using the XSD choice)
+                InvoiceRow(
+                    subInvoiceRow = listOf(
+                        SubInvoiceRow(
+                            subIdentifier = "SUB-001",
+                            subRowPositionIdentifier = "1.1",
+                            subArticleIdentifier = "SUB-PROD-001",
+                            subArticleName = "Sub Product A",
+                            subArticleDescription = "First sub-product",
+                            subDeliveredQuantity = listOf(
+                                Quantity(amount = BigDecimal("2"), quantityType = "pcs")
+                            ),
+                            subUnitPriceAmount = BigDecimal("100.00"),
+                            subRowVatRatePercent = BigDecimal("24.00"),
+                            subRowVatAmount = BigDecimal("48.00"),
+                            subRowVatExcludedAmount = BigDecimal("200.00"),
+                            subRowAmount = BigDecimal("248.00")
+                        ),
+                        SubInvoiceRow(
+                            subIdentifier = "SUB-002",
+                            subRowPositionIdentifier = "1.2",
+                            subArticleIdentifier = "SUB-PROD-002",
+                            subArticleName = "Sub Product B",
+                            subArticleDescription = "Second sub-product",
+                            subDeliveredQuantity = listOf(
+                                Quantity(amount = BigDecimal("4"), quantityType = "pcs")
+                            ),
+                            subUnitPriceAmount = BigDecimal("200.00"),
+                            subRowVatRatePercent = BigDecimal("24.00"),
+                            subRowVatAmount = BigDecimal("192.00"),
+                            subRowVatExcludedAmount = BigDecimal("800.00"),
+                            subRowAmount = BigDecimal("992.00")
+                        )
+                    )
+                )
+            ),
+            epiDetails = EpiDetails(
+                epiIdentificationDetails = EpiIdentificationDetails(
+                    epiDate = LocalDate.of(2024, 6, 20),
+                    epiReference = "SUBROW001"
+                ),
+                epiPartyDetails = EpiPartyDetails(
+                    epiBfiPartyDetails = EpiBfiPartyDetails(
+                        epiBfiIdentifier = "DABAFIHH"
+                    ),
+                    epiBeneficiaryPartyDetails = EpiBeneficiaryPartyDetails(
+                        epiNameAddressDetails = "SubRow Test Oy",
+                        epiAccountID = EpiAccountID(
+                            value = "FI2112345600000785",
+                            identificationSchemeName = "IBAN"
+                        )
+                    )
+                ),
+                epiPaymentInstructionDetails = EpiPaymentInstructionDetails(
+                    epiRemittanceInfoIdentifier = "20240620001",  // Must match pattern ([0-9]{2,20})|(RF...)
+                    epiInstructedAmount = BigDecimal("1240.00"),
+                    epiCharge = "SHA",
+                    epiDateOptionDate = LocalDate.of(2024, 7, 4)
+                )
+            )
+        )
+
+        val xml = generator.generate(invoice, prettyPrint = true)
+        File("samples/subrow_invoice.xml").writeText(xml)
+        println("✓ Generated samples/subrow_invoice.xml")
+    }
 }

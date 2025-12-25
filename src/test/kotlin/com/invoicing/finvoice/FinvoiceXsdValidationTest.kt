@@ -147,6 +147,48 @@ class FinvoiceXsdValidationTest {
         validateXml(regenerated, "delivery_invoice.xml (regenerated)")
     }
 
+    @Test
+    fun `complex invoice XML should be valid against XSD`() {
+        val sampleFile = File("samples/complex_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val xml = sampleFile.readText()
+        validateXml(xml, "complex_invoice.xml")
+    }
+
+    @Test
+    fun `complex invoice should parse and regenerate correctly`() {
+        val sampleFile = File("samples/complex_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val parser = FinvoiceXmlParser()
+        val parsed = parser.parse(sampleFile.readText())
+        val regenerated = generator.generate(parsed)
+
+        validateXml(regenerated, "complex_invoice.xml (regenerated)")
+    }
+
+    @Test
+    fun `subrow invoice XML should be valid against XSD`() {
+        val sampleFile = File("samples/subrow_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val xml = sampleFile.readText()
+        validateXml(xml, "subrow_invoice.xml")
+    }
+
+    @Test
+    fun `subrow invoice should parse and regenerate correctly`() {
+        val sampleFile = File("samples/subrow_invoice.xml")
+        assertTrue(sampleFile.exists(), "Sample file should exist: ${sampleFile.path}")
+
+        val parser = FinvoiceXmlParser()
+        val parsed = parser.parse(sampleFile.readText())
+        val regenerated = generator.generate(parsed)
+
+        validateXml(regenerated, "subrow_invoice.xml (regenerated)")
+    }
+
     private fun validateXml(xml: String, filename: String? = null) {
         if (!xsdFile.exists()) {
             println("WARNING: XSD file not found, skipping validation")

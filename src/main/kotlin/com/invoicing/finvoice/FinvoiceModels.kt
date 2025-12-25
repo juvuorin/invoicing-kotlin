@@ -576,11 +576,7 @@ data class InvoiceRow(
     val rowDiscountTypeCode: String? = null,
     val rowDiscountTypeText: String? = null,
     val rowProgressiveDiscountDetails: List<RowProgressiveDiscountDetails>? = null,
-    val rowChargePercent: BigDecimal? = null,
-    val rowChargeAmount: BigDecimal? = null,
-    val rowChargeBaseAmount: BigDecimal? = null,
-    val rowChargeTypeCode: String? = null,
-    val rowChargeTypeText: String? = null,
+    val rowChargeDetails: List<RowChargeDetails>? = null,
     val rowVatRatePercent: BigDecimal? = null,  // XSD: minOccurs=0
     val rowVatAmount: BigDecimal? = null,  // XSD: minOccurs=0
     val rowVatCode: String? = null,
@@ -643,10 +639,19 @@ data class RowDefinitionDetails(
 )
 
 data class RowProgressiveDiscountDetails(
-    val rowProgressiveDiscountBase: BigDecimal? = null,
-    val rowProgressiveDiscountPercent: BigDecimal? = null,
-    val rowProgressiveDiscountAmount: BigDecimal? = null,
-    val rowProgressiveDiscountBaseAmount: BigDecimal? = null
+    val rowDiscountPercent: BigDecimal? = null,
+    val rowDiscountAmount: BigDecimal? = null,
+    val rowDiscountBaseAmount: BigDecimal? = null,
+    val rowDiscountTypeCode: String? = null,
+    val rowDiscountTypeText: String? = null
+)
+
+data class RowChargeDetails(
+    val reasonText: String? = null,
+    val reasonCode: String? = null,
+    val percent: BigDecimal? = null,
+    val amount: BigDecimal? = null,
+    val baseAmount: BigDecimal? = null
 )
 
 data class RowOverDuePaymentDetails(
@@ -701,8 +706,8 @@ data class SubInvoiceRow(
     val subInvoicedObjectID: InvoicedObjectID? = null,
     val subArticleIdentifier: String? = null,
     val subArticleGroupIdentifier: List<String>? = null,
-    val subArticleName: String,
-    val subArticleDescription: List<String>? = null,
+    val subArticleName: String? = null,  // XSD: minOccurs=0
+    val subArticleDescription: String? = null,  // XSD: maxOccurs=1
     val subArticleInfoUrlText: String? = null,
     val subBuyerArticleIdentifier: String? = null,
     val subEanCode: String? = null,
@@ -710,18 +715,17 @@ data class SubInvoiceRow(
     val subSerialNumberIdentifier: String? = null,
     val subRowActionCode: String? = null,
     val subRowDefinitionDetails: List<SubRowDefinitionDetails>? = null,
-    val subOfferedQuantity: List<BigDecimal>? = null,
-    val subOrderedQuantity: BigDecimal? = null,
+    val subOfferedQuantity: List<Quantity>? = null,
+    val subOrderedQuantity: Quantity? = null,
     val subDeliveredQuantity: List<Quantity>? = null,
-    val subPostDeliveredQuantity: BigDecimal? = null,
-    val subInvoicedQuantity: List<BigDecimal>? = null,
-    val subCreditRequestedQuantity: BigDecimal? = null,
-    val subReturnedQuantity: BigDecimal? = null,
-    val subConfirmedQuantity: BigDecimal? = null,
+    val subPostDeliveredQuantity: Quantity? = null,
+    val subInvoicedQuantity: List<Quantity>? = null,
+    val subCreditRequestedQuantity: Quantity? = null,
+    val subReturnedQuantity: Quantity? = null,
+    val subConfirmedQuantity: Quantity? = null,
     val subStartDate: LocalDate? = null,
     val subEndDate: LocalDate? = null,
-    val subUnitCode: String? = null,
-    val subUnitPriceAmount: BigDecimal,
+    val subUnitPriceAmount: BigDecimal? = null,  // XSD: minOccurs=0
     val subUnitPriceDiscountAmount: BigDecimal? = null,
     val subUnitPriceNetAmount: BigDecimal? = null,
     val subUnitPriceVatIncludedAmount: BigDecimal? = null,
@@ -758,23 +762,23 @@ data class SubInvoiceRow(
     val subRowSellerAccountText: String? = null,
     val subRowFreeText: List<String>? = null,
     val subRowVatFreeText: String? = null,
+    val subRowUsedQuantity: Quantity? = null,
+    val subRowPreviousMeterReadingDate: LocalDate? = null,
+    val subRowLatestMeterReadingDate: LocalDate? = null,
+    val subRowCalculatedQuantity: Quantity? = null,
+    val subRowAveragePriceAmount: BigDecimal? = null,
     val subRowDiscountPercent: BigDecimal? = null,
     val subRowDiscountAmount: BigDecimal? = null,
     val subRowDiscountBaseAmount: BigDecimal? = null,
     val subRowDiscountTypeCode: String? = null,
     val subRowDiscountTypeText: String? = null,
     val subRowProgressiveDiscountDetails: List<RowProgressiveDiscountDetails>? = null,
-    val subRowChargePercent: BigDecimal? = null,
-    val subRowChargeAmount: BigDecimal? = null,
-    val subRowChargeBaseAmount: BigDecimal? = null,
-    val subRowChargeTypeCode: String? = null,
-    val subRowChargeTypeText: String? = null,
-    val subRowVatRatePercent: BigDecimal,
-    val subRowVatAmount: BigDecimal,
+    val subRowChargeDetails: List<RowChargeDetails>? = null,
+    val subRowVatRatePercent: BigDecimal? = null,  // XSD: minOccurs=0
+    val subRowVatAmount: BigDecimal? = null,  // XSD: minOccurs=0
     val subRowVatCode: String? = null,
-    val subRowVatExcludedAmount: BigDecimal,
-    val subRowAmount: BigDecimal,
-    val subRowCalculatedQuantity: BigDecimal? = null,
+    val subRowVatExcludedAmount: BigDecimal? = null,  // XSD: minOccurs=0
+    val subRowAmount: BigDecimal? = null,  // XSD: minOccurs=0
     val subRowTransactionDetails: RowTransactionDetails? = null
 )
 
